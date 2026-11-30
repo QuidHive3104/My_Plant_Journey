@@ -228,3 +228,17 @@
   object-fit: contain;
 }
 }
+
+.add-plant-button {
+  background: #52734d;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-plant-button:hover {
+  background: #3d5c39;
+}

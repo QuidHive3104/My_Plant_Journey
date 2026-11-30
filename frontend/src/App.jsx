@@ -7,6 +7,7 @@ import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import ProtectedRoute from './components/ProtectedRoute'; 
+import AddPlant from './pages/AddPlant';
 
 function App() {
   return (
@@ -27,9 +28,35 @@ function App() {
           } 
         />
         
-        {/* E-Garden Routes */}
-        <Route path="/e-garden" element={<EGarden />} />
-        <Route path="/e-garden/:plantId" element={<GardenPlantDetails />} />
+        
+          {/* Protected E-Garden Routes */}
+          <Route
+            path="/e-garden"
+            element={
+              <ProtectedRoute>
+                <EGarden />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/e-garden/:plantId"
+            element={
+              <ProtectedRoute>
+                <GardenPlantDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/add-plant"
+            element={
+              <ProtectedRoute>
+                <AddPlant />
+              </ProtectedRoute>
+            }
+          />
+
 
         {/* Dr. Plant Route */}
         <Route path="/dr-plant" element={<DrPlant />} />  

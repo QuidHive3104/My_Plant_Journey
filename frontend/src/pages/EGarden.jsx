@@ -1,10 +1,21 @@
 
 import { useNavigate } from 'react-router-dom';
 import { plants } from '../data/plants';
+import { useState, useEffect } from 'react';
 import './EGarden.css';
 
 export default function EGarden() {
   const navigate = useNavigate();
+
+  const [allPlants, setAllPlants] = useState(plants);
+
+  useEffect(() => {
+    const savedPlants = JSON.parse(
+      localStorage.getItem('myAddedPlants') || '[]'
+    );
+
+    setAllPlants([...plants, ...savedPlants]);
+  }, []);
 
   return (
     <div className="egarden-page">
@@ -16,14 +27,17 @@ export default function EGarden() {
             <p>“The roots know what we buried long before the flowers bloom.”</p>
           </div>
 
-          <button className="garden-menu" aria-label="Garden menu">
-            ☰
+          <button
+            className="add-plant-button"
+            onClick={() => navigate('/add-plant')}
+                                            >
+                + Add Plant
           </button>
         </header>
 
         <section className="egarden-content">
           <div className="plant-grid">
-            {plants.map((plant) => (
+            {allPlants.map((plant) => (
               <article
                 className="plant-card"
                 key={plant.id}

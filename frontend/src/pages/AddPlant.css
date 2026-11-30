@@ -1,0 +1,82 @@
+
+.add-plant-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f2f5ed;
+}
+
+.add-plant-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 30px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.back-button {
+  border: none;
+  background: transparent;
+  color: #52734d;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.add-plant-container h1 {
+  color: #1e5222;
+  margin-bottom: 8px;
+}
+
+.add-plant-container p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.add-plant-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.add-plant-container label {
+  font-weight: 600;
+  color: #1d4a1d;
+  margin-top: 8px;
+}
+
+.add-plant-container input,
+.add-plant-container select,
+.add-plant-container textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5dfd1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.add-plant-container textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.plant-preview {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.save-plant-button {
+  margin-top: 15px;
+  padding: 14px;
+  background: #2c5e25;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-plant-button:hover {
+  background: #3d5c39;
+}
