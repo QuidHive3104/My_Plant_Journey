@@ -3,8 +3,7 @@ import SplashScreen from './pages/SplashScreen';
 import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import UserLevel from './pages/UserLevel';
-import Home from './pages/Home';           // 🌟 NEW
-import Menu from './pages/Menu';           // 🌟 NEW
+import Home from './pages/Home';           // 🌟 NEW        
 import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
@@ -24,8 +23,7 @@ function App() {
         
         {/* 🌟 NEW DASHBOARD ROUTES */}
         <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/menu" element={<ProtectedRoute><Menu /></ProtectedRoute>} />
-        
+      
         {/* Existing Routes */}
         <Route path="/E-Garden" element={<ProtectedRoute><EGarden /></ProtectedRoute>} />
         <Route path="/E-Garden/:plantId" element={<ProtectedRoute><GardenPlantDetails /></ProtectedRoute>} />
