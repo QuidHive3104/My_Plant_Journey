@@ -7,6 +7,7 @@ import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import ProtectedRoute from './components/ProtectedRoute'; 
+import CommunityFeed from './pages/CommunityFeed';
 
 function App() {
   return (
@@ -32,7 +33,17 @@ function App() {
         <Route path="/e-garden/:plantId" element={<GardenPlantDetails />} />
 
         {/* Dr. Plant Route */}
-        <Route path="/dr-plant" element={<DrPlant />} />  
+        <Route path="/dr-plant" element={<DrPlant />} /> 
+
+        {/* Community Forum Route */}
+        <Route
+          path="/community"
+          element={
+            <ProtectedRoute>
+              <CommunityFeed />
+            </ProtectedRoute>
+          }
+        /> 
       </Routes>
     </BrowserRouter>
   );
