@@ -8,6 +8,7 @@ import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import ProtectedRoute from './components/ProtectedRoute'; 
 import CommunityFeed from './pages/CommunityFeed';
+import CreatePost from './pages/CreatePost';
 
 function App() {
   return (
@@ -44,6 +45,16 @@ function App() {
             </ProtectedRoute>
           }
         /> 
+
+        <Route
+          path="/create-post"
+          element={
+            <ProtectedRoute>
+              <CreatePost />
+            </ProtectedRoute>
+          }
+        />
+
       </Routes>
     </BrowserRouter>
   );
