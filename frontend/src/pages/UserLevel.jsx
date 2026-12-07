@@ -19,9 +19,9 @@ export default function UserLevel() {
           .eq('id', user.id)
           .single();
 
-        // If a level is found, skip this page and go straight to the E-Garden
+        // 🌟 CHANGED: If a level is found, skip this page and go straight to Home
         if (data && data.level) {
-          navigate('/e-Garden'); 
+          navigate('/home'); 
           return;
         }
       }
@@ -54,7 +54,9 @@ export default function UserLevel() {
       if (dbError) throw dbError;
 
       localStorage.setItem('userLevel', level);
-      navigate('/EGarden'); // Navigate to your teammate's E-Garden page
+      
+      // 🌟 CHANGED: Navigate to your new Home page instead of E-Garden
+      navigate('/home'); 
 
     } catch (error) {
       alert("Error saving level: " + error.message);

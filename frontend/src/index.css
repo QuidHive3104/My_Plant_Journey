@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+@theme {
+  /* Your Brand Colors */
+  --color-brand-bg: #E8F3E9;
+  --color-brand-dark: #143A26;
+  --color-brand-primary: #10D98B;
+  --color-brand-text: #2F4F3A;
+  
+  /* Your Glass Effect */
+  --color-brand-glass: rgba(255, 255, 255, 0.4);
+
+  /* 🌟 Using the fonts already in your index.html! */
+  --font-sans: "Nunito Sans", sans-serif; 
+  --font-handwritten: "Kalam", cursive;
+}
+
+/* Base styles for the app */
+body {
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable Glass Card */
+@utility glass-card {
+  background-color: var(--color-brand-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  border-radius: 1.5rem; /* Rounded-3xl */
+}

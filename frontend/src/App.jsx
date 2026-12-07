@@ -3,36 +3,50 @@ import SplashScreen from './pages/SplashScreen';
 import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import UserLevel from './pages/UserLevel';
-import EGarden from './pages/EGarden'; 
+import Home from './pages/Home';           
+import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import ProtectedRoute from './components/ProtectedRoute'; 
+import AppLayout from './components/AppLayout'; // 🌟 IMPORT THE LAYOUT
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
+        {/* Public Routes (No Nav Bar) */}
         <Route path="/" element={<SplashScreen />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
-        
-        {/* Protected Routes */}
-        <Route 
-          path="/user-level" 
-          element={
-            <ProtectedRoute>
-              <UserLevel />
-            </ProtectedRoute>
-          } 
-        />
-        
-        {/* E-Garden Routes */}
-        <Route path="/e-garden" element={<EGarden />} />
-        <Route path="/e-garden/:plantId" element={<GardenPlantDetails />} />
 
-        {/* Dr. Plant Route */}
-        <Route path="/dr-plant" element={<DrPlant />} />  
+        {/* Protected Setup (No Nav Bar) */}
+        <Route path="/user-level" element={<ProtectedRoute><UserLevel /></ProtectedRoute>} />
+        
+        {/* 🌟 APP ROUTES (Wrapped in AppLayout for Bottom Nav & Menu) */}
+        <Route path="/home" element={
+          <ProtectedRoute>
+            <AppLayout><Home /></AppLayout>
+          </ProtectedRoute>
+        } />
+      
+        <Route path="/E-Garden" element={
+          <ProtectedRoute>
+            <AppLayout><EGarden /></AppLayout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/E-Garden/:plantId" element={
+          <ProtectedRoute>
+            <AppLayout><GardenPlantDetails /></AppLayout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/dr-plant" element={
+          <ProtectedRoute>
+            <AppLayout><DrPlant /></AppLayout>
+          </ProtectedRoute>
+        } />  
+        
       </Routes>
     </BrowserRouter>
   );
