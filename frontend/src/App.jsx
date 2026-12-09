@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
+import PlantScan from './pages/PlantScan';
 import ProtectedRoute from './components/ProtectedRoute'; 
 import AppLayout from './components/AppLayout'; // 🌟 IMPORT THE LAYOUT
 
@@ -44,6 +45,13 @@ function App() {
         <Route path="/dr-plant" element={
           <ProtectedRoute>
             <AppLayout><DrPlant /></AppLayout>
+          </ProtectedRoute>
+        } />  
+
+        {/* NEW: AI scan page (species + care + disease) */}
+        <Route path="/dr-plant-scan" element={
+          <ProtectedRoute>
+            <AppLayout><PlantScan /></AppLayout>
           </ProtectedRoute>
         } />  
         

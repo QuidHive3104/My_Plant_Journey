@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
+import AIScanEntry from '../components/AIScanEntry'; // TEMP: new AI scan entry (Seah)
 
 // 🌟 FAKE DATA: In the future, this will come from Supabase!
 const MOCK_WATERED_DATES = [
@@ -65,6 +66,9 @@ export default function Home() {
           Bamboo is the fastest-growing woody plant on Earth, shooting up as much as 35 inches in a single day!
         </p>
       </div>
+
+      {/* TEMP ENTRY (Seah) — links to /dr-plant-scan. Remove once the team picks the real entry point. */}
+      <AIScanEntry />
 
       {/* 🌟 LOG EVENT MODAL */}
       {showModal && (
