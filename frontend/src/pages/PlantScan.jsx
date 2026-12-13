@@ -42,6 +42,14 @@ function topK(probs, names, k = 3) {
     .slice(0, k);
 }
 
+// "Corn_(maize)___Common_rust_"  ->  "Common rust"
+// "Tomato___Late_blight"          ->  "Late blight"
+function diseaseLabel(label) {
+  const raw = label.includes('___') ? label.split('___')[1] : label;
+  const txt = raw.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : label;
+}
+
 function CareCard({ label }) {
   const key = speciesMap.map[label];
   const care = key ? careLookup.species[key] : null;
@@ -177,16 +185,9 @@ export default function PlantScan() {
       {result && (
         <div className="mt-6">
           <h2 className="text-xl font-bold text-gray-800">
-            {best.label}
+            {mode === 'disease' ? diseaseLabel(best.label) : best.label}
             <span className="ml-2 text-green-600">{(best.p * 100).toFixed(1)}%</span>
           </h2>
-          <p className="text-xs text-gray-500 mb-2">{result.ms} ms on this device</p>
-
-          <ul className="text-sm text-gray-600 space-y-0.5">
-            {result.top.slice(1).map((t) => (
-              <li key={t.label}>· {t.label} — {(t.p * 100).toFixed(1)}%</li>
-            ))}
-          </ul>
 
           {lowConfidence && (
             <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
