@@ -10,6 +10,8 @@ import DrPlant from './pages/DrPlant';
 import PlantScan from './pages/PlantScan';
 import ProtectedRoute from './components/ProtectedRoute'; 
 import AppLayout from './components/AppLayout'; // 🌟 IMPORT THE LAYOUT
+import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 
 function App() {
   return (
@@ -54,7 +56,20 @@ function App() {
             <AppLayout><PlantScan /></AppLayout>
           </ProtectedRoute>
         } />  
-        
+
+        {/* NEW: Profile page */}
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <AppLayout><Profile /></AppLayout>
+          </ProtectedRoute>
+        } />  
+
+        {/* NEW: Settings page */}
+        <Route 
+        path="/settings" 
+        element={<ProtectedRoute><Settings /></ProtectedRoute>} 
+        />
+
       </Routes>
     </BrowserRouter>
   );
