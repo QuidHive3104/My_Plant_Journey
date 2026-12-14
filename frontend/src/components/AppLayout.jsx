@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export default function AppLayout({ children }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen pb-24 relative overflow-x-hidden">
@@ -12,7 +11,15 @@ export default function AppLayout({ children }) {
       {/* 🟢 MAIN CONTENT AREA (Renders the page you are on) */}
       <main>{children}</main>
 
-      {/* 🟢 SLIDING MENU (Yours, restyled to use theme colors) */}
+      {/* 🟢 GLOBAL MENU BUTTON (Top Right) */}
+      <button 
+        onClick={() => setIsMenuOpen(true)} 
+        className="fixed top-6 right-6 z-40 text-3xl text-brand-dark/70 hover:text-brand-dark transition drop-shadow-sm"
+      >
+        ☰
+      </button>
+
+      {/* 🟢 SLIDING MENU OVERLAY (Darkens background) */}
       {isMenuOpen && (
         <div 
           className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity"
@@ -20,66 +27,78 @@ export default function AppLayout({ children }) {
         />
       )}
 
+      {/* 🟢 SLIDING MENU PANEL */}
       <div 
-        className={`fixed top-0 right-0 h-full w-64 bg-brand-bg/90 backdrop-blur-xl border-l border-white/50 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 right-0 h-full w-72 bg-brand-bg/90 backdrop-blur-xl border-l border-white/50 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="p-6 flex flex-col h-full">
-          <button onClick={() => setIsMenuOpen(false)} className="self-end text-2xl text-brand-dark mb-6">✕</button>
+          <button onClick={() => setIsMenuOpen(false)} className="self-end text-2xl text-brand-dark mb-6 hover:text-brand-primary transition">✕</button>
           
           <div className="flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm">🪴</div>
+            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm border border-brand-dark/10">🪴</div>
             <div>
-              <h2 className="font-bold text-brand-dark">Your Garden</h2>
-              <p className="text-xs text-brand-text/70">Manage your plants</p>
+              <h2 className="font-bold text-brand-dark text-lg">Your Garden</h2>
+              <p className="text-xs text-brand-text/70 font-medium">Free Plan</p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 font-medium text-brand-dark">
-            <Link to="/care-guide" className="p-3 rounded-xl hover:bg-white/40 transition">Care Guide</Link>
-            <Link to="/discover" className="p-3 rounded-xl hover:bg-white/40 transition">Discover</Link>
-            <Link to="/community" className="p-3 rounded-xl hover:bg-white/40 transition">Community</Link>
-            <Link to="/settings" className="p-3 rounded-xl hover:bg-white/40 transition">Settings</Link>
+          <div className="flex flex-col gap-2 font-bold text-brand-dark">
+            <Link to="/settings" onClick={() => setIsMenuOpen(false)} className="p-3 rounded-xl hover:bg-white/50 transition flex items-center gap-3">
+              <span>⚙️</span> Settings
+            </Link>
+            <Link to="/qna" onClick={() => setIsMenuOpen(false)} className="p-3 rounded-xl hover:bg-white/50 transition flex items-center gap-3">
+              <span>❓</span> Help & QnA
+            </Link>
+            <Link to="/care-guide" onClick={() => setIsMenuOpen(false)} className="p-3 rounded-xl hover:bg-white/50 transition flex items-center gap-3">
+              <span>📖</span> Care Guide
+            </Link>
           </div>
 
           <div className="mt-auto">
             <button className="w-full bg-brand-primary text-white font-bold py-3 rounded-xl shadow-lg hover:opacity-90 transition">
-              Upgrade Plan
+              Upgrade to Premium
             </button>
           </div>
         </div>
       </div>
 
-      {/* 🟢 BOTTOM NAVIGATION BAR (From Dasneem's design) */}
-      <nav className="fixed bottom-0 w-full bg-brand-dark text-white z-40 rounded-t-3xl shadow-[0_-10px_20px_rgba(0,0,0,0.1)] pb-safe">
-        <div className="flex justify-around items-center h-20 px-4 relative">
+      {/* 🟢 BOTTOM NAVIGATION BAR */}
+      <nav className="fixed bottom-0 w-full bg-brand-dark text-white z-40 rounded-t-[2rem] shadow-[0_-10px_20px_rgba(0,0,0,0.1)] pb-safe">
+        <div className="flex justify-around items-center h-20 px-2 relative max-w-lg mx-auto">
           
-          {/* Home Icon */}
-          <Link to="/home" className={`text-2xl ${location.pathname === '/home' ? 'opacity-100' : 'opacity-50'}`}>
-            🏠
+          {/* 1. Community */}
+          <Link to="/community" className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition ${location.pathname === '/community' ? 'text-brand-primary' : 'text-white/60 hover:text-white'}`}>
+            <span className="text-2xl">👥</span>
+            <span className="text-[10px] font-bold">Community</span>
           </Link>
 
-          {/* Search Icon (Placeholder for E-Garden) */}
-          <Link to="/E-Garden" className={`text-2xl ${location.pathname.includes('/E-Garden') ? 'opacity-100' : 'opacity-50'}`}>
-            🔍
+          {/* 2. AI (Dr. Plant) */}
+          <Link to="/dr-plant" className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition ${location.pathname === '/dr-plant' ? 'text-brand-primary' : 'text-white/60 hover:text-white'}`}>
+            <span className="text-2xl">🤖</span>
+            <span className="text-[10px] font-bold">Dr. Plant</span>
           </Link>
 
-          {/* CENTER AI BUTTON (Dr. Plant) */}
-          <div className="relative -top-6">
-            <button 
-              onClick={() => navigate('/dr-plant')}
-              className="w-16 h-16 rounded-full bg-brand-primary border-4 border-brand-dark flex items-center justify-center text-white text-2xl shadow-lg hover:scale-105 transition"
+          {/* 3. HOME (CENTER BIG BUTTON) */}
+          <div className="relative -top-6 flex justify-center w-16">
+            <Link 
+              to="/home"
+              className="w-16 h-16 rounded-full bg-brand-primary border-[5px] border-brand-bg flex items-center justify-center text-brand-dark shadow-lg hover:scale-105 transition"
             >
-              📸
-            </button>
+              <span className="text-2xl">🏠</span>
+            </Link>
           </div>
 
-          {/* History/Calendar Icon */}
-          <Link to="/home" className="text-2xl opacity-50">📅</Link>
+          {/* 4. E-Garden */}
+          <Link to="/E-Garden" className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition ${location.pathname.includes('/E-Garden') ? 'text-brand-primary' : 'text-white/60 hover:text-white'}`}>
+            <span className="text-2xl">🌱</span>
+            <span className="text-[10px] font-bold">Garden</span>
+          </Link>
 
-          {/* Profile / Menu Toggle Icon */}
-          <button onClick={() => setIsMenuOpen(true)} className="text-2xl opacity-50">
-            👤
-          </button>
+          {/* 5. Profile */}
+          <Link to="/profile" className={`flex flex-col items-center justify-center w-16 h-full gap-1 transition ${location.pathname === '/profile' ? 'text-brand-primary' : 'text-white/60 hover:text-white'}`}>
+            <span className="text-2xl">👤</span>
+            <span className="text-[10px] font-bold">Profile</span>
+          </Link>
 
         </div>
       </nav>

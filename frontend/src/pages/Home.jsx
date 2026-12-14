@@ -52,7 +52,7 @@ export default function Home() {
         <div className="custom-calendar">
           <Calendar 
             onChange={handleDateClick} 
-            value={date} 
+            //value={date} 
             tileContent={tileContent} 
           />
         </div>
