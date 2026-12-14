@@ -1,0 +1,238 @@
+{
+  "_note": "Care data for houseplants. Keyed by normalised species name; match classifier output through aliases.",
+  "_source": "plant_species.csv (KAN-108, SEAH ZHANG JIAN)",
+  "species": {
+    "monstera deliciosa": {
+      "display_name": "Monstera Deliciosa",
+      "aliases": [
+        "monstera",
+        "monstera deliciosa",
+        "swiss cheese plant"
+      ],
+      "water": "Water every 1-2 weeks when top soil is dry",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balance liquid fertilizer monthly"
+    },
+    "snake plant": {
+      "display_name": "Snake Plant (Sansevieria)",
+      "aliases": [
+        "dracaena trifasciata",
+        "mother in law tongue",
+        "sansevieria",
+        "snake plant"
+      ],
+      "water": "Water every 2-3 weeks",
+      "light": "Low to bright indirect light",
+      "soil": "Cactus or sandy soil mix",
+      "fertilizer": "Cactus fertilizer twice a year"
+    },
+    "zz plant": {
+      "display_name": "ZZ Plant (Zamioculcas)",
+      "aliases": [
+        "zamioculcas",
+        "zamioculcas zamiifolia",
+        "zz",
+        "zz plant"
+      ],
+      "water": "Water every 2-3 weeks",
+      "light": "Low to medium indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted liquid fertilizer twice a year"
+    },
+    "peace lily": {
+      "display_name": "Peace Lily",
+      "aliases": [
+        "peace lily",
+        "spathiphyllum"
+      ],
+      "water": "Water weekly when soil feels dry",
+      "light": "Medium indirect light",
+      "soil": "Rich loose potting soil",
+      "fertilizer": "Balance liquid fertilizer every 6 weeks"
+    },
+    "spider plant": {
+      "display_name": "Spider Plant",
+      "aliases": [
+        "chlorophytum comosum",
+        "spider plant"
+      ],
+      "water": "Water weekly",
+      "light": "Bright indirect light",
+      "soil": "Standard well-draining soil",
+      "fertilizer": "Liquid fertilizer monthly in spring/summer"
+    },
+    "pothos": {
+      "display_name": "Pothos (Money Plant)",
+      "aliases": [
+        "devils ivy",
+        "epipremnum aureum",
+        "money plant",
+        "pothos"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Low to bright indirect light",
+      "soil": "Standard potting mix",
+      "fertilizer": "Balance liquid fertilizer monthly"
+    },
+    "rubber plant": {
+      "display_name": "Rubber Plant (Ficus Elastica)",
+      "aliases": [
+        "ficus elastica",
+        "rubber plant",
+        "rubber tree"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Bright indirect light",
+      "soil": "Well-draining soil",
+      "fertilizer": "Fertilizer monthly in spring/summer"
+    },
+    "fiddle leaf fig": {
+      "display_name": "Fiddle Leaf Fig",
+      "aliases": [
+        "ficus lyrata",
+        "fiddle leaf fig"
+      ],
+      "water": "Water every 10 days",
+      "light": "Bright filtered light",
+      "soil": "Well-draining potting soil",
+      "fertilizer": "Fertilizer monthly in spring/summer"
+    },
+    "aloe vera": {
+      "display_name": "Aloe Vera",
+      "aliases": [
+        "aloe",
+        "aloe vera"
+      ],
+      "water": "Water every 3 weeks",
+      "light": "Bright direct sunlight",
+      "soil": "Sandy well-draining soil",
+      "fertilizer": "Cactus fertilizer in spring"
+    },
+    "orchid": {
+      "display_name": "Orchid (Phalaenopsis)",
+      "aliases": [
+        "moth orchid",
+        "orchid",
+        "phalaenopsis"
+      ],
+      "water": "Water every 7-10 days",
+      "light": "Bright indirect light",
+      "soil": "Orchid bark mix",
+      "fertilizer": "Orchid fertilizer weakly/weekly"
+    },
+    "philodendron": {
+      "display_name": "Philodendron",
+      "aliases": [
+        "philodendron"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Medium indirect light",
+      "soil": "Loose well-draining soil",
+      "fertilizer": "Balance liquid fertilizer monthly"
+    },
+    "bird of paradise": {
+      "display_name": "Bird of Paradise (Strelitzia)",
+      "aliases": [
+        "bird of paradise",
+        "strelitzia"
+      ],
+      "water": "Water weekly",
+      "light": "Bright direct light",
+      "soil": "Rich well-draining soil",
+      "fertilizer": "Fertilizer every 2 weeks in summer"
+    },
+    "calathea": {
+      "display_name": "Calathea (Prayer Plant)",
+      "aliases": [
+        "calathea",
+        "goeppertia",
+        "prayer plant"
+      ],
+      "water": "Keep soil consistently moist",
+      "light": "Medium indirect light",
+      "soil": "Moisture-retaining potting mix",
+      "fertilizer": "Diluted fertilizer monthly"
+    },
+    "chinese evergreen": {
+      "display_name": "Chinese Evergreen (Aglaonema)",
+      "aliases": [
+        "aglaonema",
+        "chinese evergreen"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Low to medium indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Liquid fertilizer monthly in spring/summer"
+    },
+    "anthurium": {
+      "display_name": "Anthurium (Flamingo Flower)",
+      "aliases": [
+        "anthurium",
+        "flamingo flower"
+      ],
+      "water": "Water weekly",
+      "light": "Medium to bright indirect light",
+      "soil": "Orchid or aroid mix",
+      "fertilizer": "Balance liquid fertilizer monthly"
+    },
+    "english ivy": {
+      "display_name": "English Ivy",
+      "aliases": [
+        "english ivy",
+        "hedera helix",
+        "ivy"
+      ],
+      "water": "Water weekly when top soil is dry",
+      "light": "Bright indirect light",
+      "soil": "Standard well-draining soil",
+      "fertilizer": "Fertilizer monthly in spring/summer"
+    },
+    "jade plant": {
+      "display_name": "Jade Plant",
+      "aliases": [
+        "crassula ovata",
+        "jade",
+        "jade plant"
+      ],
+      "water": "Water every 2-3 weeks",
+      "light": "Bright direct sunlight",
+      "soil": "Sandy succulent mix",
+      "fertilizer": "Succulent fertilizer in spring/summer"
+    },
+    "areca palm": {
+      "display_name": "Areca Palm",
+      "aliases": [
+        "areca palm",
+        "butterfly palm",
+        "dypsis lutescens"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Bright indirect light",
+      "soil": "Well-draining peat-based mix",
+      "fertilizer": "Fertilizer monthly in spring/summer"
+    },
+    "boston fern": {
+      "display_name": "Boston Fern",
+      "aliases": [
+        "boston fern",
+        "nephrolepis exaltata"
+      ],
+      "water": "Keep soil consistently moist",
+      "light": "Medium indirect light",
+      "soil": "Rich moist potting soil",
+      "fertilizer": "Diluted liquid fertilizer monthly"
+    },
+    "money tree": {
+      "display_name": "Money Tree (Pachira Aquatica)",
+      "aliases": [
+        "money tree",
+        "pachira aquatica"
+      ],
+      "water": "Water every 1-2 weeks",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting soil",
+      "fertilizer": "Balance liquid fertilizer monthly"
+    }
+  }
+}
