@@ -7,11 +7,13 @@ import Home from './pages/Home';
 import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
-import PlantScan from './pages/PlantScan';
-import ProtectedRoute from './components/ProtectedRoute'; 
-import AppLayout from './components/AppLayout'; // 🌟 IMPORT THE LAYOUT
+import Community from './pages/Community';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import QnA from './pages/QnA';
+
+import ProtectedRoute from './components/ProtectedRoute'; 
+import AppLayout from './components/AppLayout'; 
 
 function App() {
   return (
@@ -25,51 +27,17 @@ function App() {
         {/* Protected Setup (No Nav Bar) */}
         <Route path="/user-level" element={<ProtectedRoute><UserLevel /></ProtectedRoute>} />
         
-        {/* 🌟 APP ROUTES (Wrapped in AppLayout for Bottom Nav & Menu) */}
-        <Route path="/home" element={
-          <ProtectedRoute>
-            <AppLayout><Home /></AppLayout>
-          </ProtectedRoute>
-        } />
-      
-        <Route path="/E-Garden" element={
-          <ProtectedRoute>
-            <AppLayout><EGarden /></AppLayout>
-          </ProtectedRoute>
-        } />
+        {/* 🌟 APP ROUTES (Wrapped in AppLayout) */}
+        <Route path="/home" element={<ProtectedRoute><AppLayout><Home /></AppLayout></ProtectedRoute>} />
+        <Route path="/E-Garden" element={<ProtectedRoute><AppLayout><EGarden /></AppLayout></ProtectedRoute>} />
+        <Route path="/E-Garden/:plantId" element={<ProtectedRoute><AppLayout><GardenPlantDetails /></AppLayout></ProtectedRoute>} />
+        <Route path="/dr-plant" element={<ProtectedRoute><AppLayout><DrPlant /></AppLayout></ProtectedRoute>} />  
 
-        <Route path="/E-Garden/:plantId" element={
-          <ProtectedRoute>
-            <AppLayout><GardenPlantDetails /></AppLayout>
-          </ProtectedRoute>
-        } />
-
-        <Route path="/dr-plant" element={
-          <ProtectedRoute>
-            <AppLayout><DrPlant /></AppLayout>
-          </ProtectedRoute>
-        } />  
-
-        {/* NEW: AI scan page (species + care + disease) */}
-        <Route path="/dr-plant-scan" element={
-          <ProtectedRoute>
-            <AppLayout><PlantScan /></AppLayout>
-          </ProtectedRoute>
-        } />  
-
-        {/* NEW: Profile page */}
-        <Route path="/profile" element={
-          <ProtectedRoute>
-            <AppLayout><Profile /></AppLayout>
-          </ProtectedRoute>
-        } />  
-
-        {/* NEW: Settings page */}
-        <Route 
-        path="/settings" 
-        element={<ProtectedRoute><Settings /></ProtectedRoute>} 
-        />
-
+        {/* 🌟 NEW ROUTES */}
+        <Route path="/community" element={<ProtectedRoute><AppLayout><Community /></AppLayout></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><AppLayout><Profile /></AppLayout></ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute><AppLayout><Settings /></AppLayout></ProtectedRoute>} />
+        <Route path="/qna" element={<ProtectedRoute><AppLayout><QnA /></AppLayout></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );
