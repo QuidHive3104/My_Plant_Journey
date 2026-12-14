@@ -18,12 +18,19 @@ function CommunityFeed() {
   const [likeErrors, setLikeErrors] = useState({});
   const [processingLikeId, setProcessingLikeId] = useState(null);
 
+  // User profile information
+  const [userProfiles, setUserProfiles] = useState({});
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [deletingCommentId, setDeletingCommentId] = useState(null);
+  const [openCommentMenuId, setOpenCommentMenuId] = useState(null);
+  const commentMenuRef = useRef(null);
+
   // Leaf animation states
   const [showLeaf, setShowLeaf] = useState(false);
   const [leafAnimationKey, setLeafAnimationKey] = useState(0);
   const leafTimerRef = useRef(null);
 
-  // Clear the animation timer when the component is removed
+  // Clear animation timer when component is removed
   useEffect(() => {
     return () => {
       if (leafTimerRef.current) {
@@ -32,7 +39,27 @@ function CommunityFeed() {
     };
   }, []);
 
-  // Show the leaf animation
+  // Close the comment menu when the user clicks somewhere outside it.
+  useEffect(() => {
+    if (!openCommentMenuId) return;
+
+    function handleOutsideClick(event) {
+      if (
+        commentMenuRef.current &&
+        !commentMenuRef.current.contains(event.target)
+      ) {
+        setOpenCommentMenuId(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [openCommentMenuId]);
+
+  // Show leaf animation
   function triggerLeafAnimation() {
     if (leafTimerRef.current) {
       clearTimeout(leafTimerRef.current);
@@ -46,6 +73,7 @@ function CommunityFeed() {
     }, 1300);
   }
 
+  // Fetch posts, comments, likes and usernames
   useEffect(() => {
     async function fetchCommunityData() {
       setLoading(true);
@@ -59,7 +87,8 @@ function CommunityFeed() {
 
         if (postError) throw postError;
 
-        setPosts(postData || []);
+        const postsList = postData || [];
+        setPosts(postsList);
 
         const { data: commentData, error: commentError } = await supabase
           .from('comments')
@@ -68,9 +97,11 @@ function CommunityFeed() {
 
         if (commentError) throw commentError;
 
+        const commentsList = commentData || [];
+
         const groupedComments = {};
 
-        (commentData || []).forEach((comment) => {
+        commentsList.forEach((comment) => {
           if (!groupedComments[comment.post_id]) {
             groupedComments[comment.post_id] = [];
           }
@@ -79,6 +110,34 @@ function CommunityFeed() {
         });
 
         setComments(groupedComments);
+
+        // Fetch usernames and profile pictures
+        // Only select safe profile columns, never password.
+        const userIds = [
+          ...new Set([
+            ...postsList.map((post) => post.user_id),
+            ...commentsList.map((comment) => comment.user_id)
+          ].filter(Boolean))
+        ];
+
+        if (userIds.length > 0) {
+          const { data: userData, error: userError } = await supabase
+            .from('users')
+            .select('id, username, avatar_url')
+            .in('id', userIds);
+
+          if (userError) {
+            console.error('Error fetching usernames:', userError);
+          } else {
+            const profiles = {};
+
+            (userData || []).forEach((profile) => {
+              profiles[profile.id] = profile;
+            });
+
+            setUserProfiles(profiles);
+          }
+        }
 
         // Fetch all likes
         const { data: likeData, error: likeError } = await supabase
@@ -96,13 +155,15 @@ function CommunityFeed() {
 
         setLikes(likeCounts);
 
-        // Identify posts liked by the current user
+        // Identify posts liked by current user
         const {
           data: { user },
           error: userError
         } = await supabase.auth.getUser();
 
         if (userError) throw userError;
+
+        setCurrentUserId(user?.id || null);
 
         setUserLikes(
           user
@@ -181,7 +242,7 @@ function CommunityFeed() {
           [postId]: (previous[postId] || 0) + 1
         }));
 
-        // Show leaf only after a successful Like
+        // Show leaf after successful Like
         triggerLeafAnimation();
       }
 
@@ -259,6 +320,48 @@ function CommunityFeed() {
     }
   }
 
+  // Delete a comment (only its author can delete it)
+  async function handleDeleteComment(commentId, postId) {
+    if (deletingCommentId) return;
+
+    const confirmed = window.confirm('Are you sure you want to delete this comment?');
+    if (!confirmed) return;
+
+    setDeletingCommentId(commentId);
+
+    try {
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error('Please log in first.');
+
+      const { error } = await supabase
+        .from('comments')
+        .delete()
+        .eq('id', commentId)
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      // Remove the deleted comment from the page immediately.
+      setComments((previous) => ({
+        ...previous,
+        [postId]: (previous[postId] || []).filter(
+          (comment) => comment.id !== commentId
+        )
+      }));
+      setOpenCommentMenuId(null);
+    } catch (error) {
+      console.error('Error deleting comment:', error);
+      alert(error.message || 'Unable to delete comment.');
+    } finally {
+      setDeletingCommentId(null);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-green-50 p-6">
 
@@ -299,6 +402,34 @@ function CommunityFeed() {
               key={post.id}
               className="rounded-xl bg-white p-5 shadow-sm"
             >
+              {/* Post author */}
+              <div className="mb-3 flex items-center gap-3">
+                {userProfiles[post.user_id]?.avatar_url ? (
+                  <img
+                    src={userProfiles[post.user_id].avatar_url}
+                    alt="User avatar"
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+                    <span className="font-semibold">
+                      {(userProfiles[post.user_id]?.username || '?')
+                        .charAt(0)
+                        .toUpperCase()}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <p className="font-semibold text-green-800">
+                    {userProfiles[post.user_id]?.username || 'Unknown user'}
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    {new Date(post.created_at).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
               <p className="mb-3 whitespace-pre-wrap text-gray-800">
                 {post.content}
               </p>
@@ -310,10 +441,6 @@ function CommunityFeed() {
                   className="mb-3 max-h-96 w-full rounded-lg object-cover"
                 />
               )}
-
-              <p className="text-sm text-gray-400">
-                {new Date(post.created_at).toLocaleString()}
-              </p>
 
               {/* Like section */}
               <div className="mt-4 border-t border-green-100 pt-4">
@@ -354,13 +481,67 @@ function CommunityFeed() {
                       key={comment.id}
                       className="rounded-lg bg-green-50 p-3"
                     >
+                      {/* Comment author */}
+                      <div className="mb-2 flex items-center gap-2">
+                        {userProfiles[comment.user_id]?.avatar_url ? (
+                          <img
+                            src={userProfiles[comment.user_id].avatar_url}
+                            alt="User avatar"
+                            className="h-7 w-7 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green-200 text-xs font-semibold text-green-800">
+                            {(userProfiles[comment.user_id]?.username || '?')
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+                        )}
+
+                        <p className="text-sm font-semibold text-green-800">
+                          {userProfiles[comment.user_id]?.username || 'Unknown user'}
+                        </p>
+                      </div>
+
                       <p className="whitespace-pre-wrap text-gray-700">
                         {comment.content}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-400">
-                        {new Date(comment.created_at).toLocaleString()}
-                      </p>
+                      <div className="mt-2 flex items-center justify-between">
+                        <p className="text-xs text-gray-400">
+                          {new Date(comment.created_at).toLocaleString()}
+                        </p>
+
+                        {comment.user_id === currentUserId && (
+                          <div className="relative" ref={openCommentMenuId === comment.id ? commentMenuRef : null}>
+                            <button
+                              type="button"
+                              aria-label="Comment options"
+                              aria-expanded={openCommentMenuId === comment.id}
+                              onClick={() =>
+                                setOpenCommentMenuId((currentId) =>
+                                  currentId === comment.id ? null : comment.id
+                                )
+                              }
+                              className="rounded-full px-2 py-1 text-lg leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
+                            >
+                              ⋮
+                            </button>
+
+                            {openCommentMenuId === comment.id && (
+                              <div className="absolute right-0 top-full z-20 mt-1 w-28 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteComment(comment.id, post.id)}
+                                  disabled={deletingCommentId === comment.id}
+                                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+                                >
+                                  {deletingCommentId === comment.id ? 'Deleting...' : 'Delete'}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
 
