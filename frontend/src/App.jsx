@@ -8,6 +8,7 @@ import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import PlantScan from './pages/PlantScan';
+import Reminders from './pages/Reminders';
 import Community from './pages/Community';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
@@ -34,6 +35,7 @@ function App() {
         <Route path="/E-Garden/:plantId" element={<ProtectedRoute><AppLayout><GardenPlantDetails /></AppLayout></ProtectedRoute>} />
         <Route path="/dr-plant" element={<ProtectedRoute><AppLayout><DrPlant /></AppLayout></ProtectedRoute>} />
         <Route path="/dr-plant-scan" element={<ProtectedRoute><AppLayout><PlantScan /></AppLayout></ProtectedRoute>} />  
+        <Route path="/reminders" element={<ProtectedRoute><AppLayout><Reminders /></AppLayout></ProtectedRoute>} />
 
         {/* 🌟 NEW ROUTES */}
         <Route path="/community" element={<ProtectedRoute><AppLayout><Community /></AppLayout></ProtectedRoute>} />
