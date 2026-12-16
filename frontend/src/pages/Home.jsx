@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Calendar from 'react-calendar';
+import AIScanEntry from '../components/AIScanEntry';
 import 'react-calendar/dist/Calendar.css';
 
 // 🌟 FAKE DATA: In the future, this will come from Supabase!
@@ -65,6 +66,9 @@ export default function Home() {
           Bamboo is the fastest-growing woody plant on Earth, shooting up as much as 35 inches in a single day!
         </p>
       </div>
+
+      {/* AI scan entry card (KAN-48) */}
+      <AIScanEntry />
 
       {/* 🌟 LOG EVENT MODAL */}
       {showModal && (
