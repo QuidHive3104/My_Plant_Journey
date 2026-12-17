@@ -11,31 +11,32 @@ export default function SignUp() {
   const navigate = useNavigate();
 
   const handleSignUp = async (e) => {
-  e.preventDefault();
-  
-  if (password !== confirmPassword) {
-    alert("Passwords do not match!");
-    return;
-  }
-
-  // Call Supabase to create the user
-  const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      data: {
-        full_name: name, // Saves the name to the user's profile
-      }
+    e.preventDefault();
+    
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
     }
-  });
 
-  if (error) {
-    alert("Error signing up: " + error.message);
-  } else {
-    alert("Account created successfully! Please log in.");
-    navigate('/login');
-  }
-};
+    // Call Supabase to create the user
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name, // Saves the name to the user's metadata
+        }
+      }
+    });
+
+    if (error) {
+      alert("Error signing up: " + error.message);
+    } else {
+      // 🚨 CHANGED HERE: Send them straight to the Profile page!
+      // We pass "isNewUser: true" so the Profile page knows to send them to Level Selection after.
+      navigate('/profile', { state: { isNewUser: true } });
+    }
+  };
 
   return (
     <div 

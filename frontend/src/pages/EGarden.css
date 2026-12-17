@@ -1,4 +1,3 @@
-
 /* Overall page */
 .egarden-page {
   min-height: 100vh;
@@ -102,6 +101,15 @@
   margin: 13px 0 10px;
 }
 
+/* Meta row (health badge + reminder badge) */
+.plant-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 /* Health badges */
 .health-badge {
   display: inline-block;
@@ -119,6 +127,25 @@
 .needs-care {
   color: #8A5B0B;
   background-color: #FFEABD;
+}
+
+/* Reminder badges */
+.reminder-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.reminder-badge.upcoming {
+  color: #164E63;
+  background-color: #E0F2FE;
+}
+
+.reminder-badge.overdue {
+  color: #991B1B;
+  background-color: #FEE2E2;
 }
 
 /* Bottom navigation */
@@ -204,6 +231,11 @@
   .health-badge {
     font-size: 12px;
     padding: 6px 12px;
+  }
+
+  .reminder-badge {
+    font-size: 11px;
+    padding: 5px 10px;
   }
 
   .bottom-navigation {
