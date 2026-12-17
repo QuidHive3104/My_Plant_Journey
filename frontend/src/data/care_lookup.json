@@ -1,5 +1,5 @@
 {
-  "_note": "Care data for houseplants. Keyed by normalised species name; match classifier output through aliases.",
+  "_note": "Care data for houseplants. Keyed by normalised species name; match classifier output through species_to_care.json. First 20 entries come from plant_species.csv (KAN-108). The other 29 were added 15/12/2026 from general horticultural guidance so all 47 model classes have a care card (leader request).",
   "_source": "plant_species.csv (KAN-108, SEAH ZHANG JIAN)",
   "species": {
     "monstera deliciosa": {
@@ -233,6 +233,350 @@
       "light": "Bright indirect light",
       "soil": "Well-draining potting soil",
       "fertilizer": "Balance liquid fertilizer monthly"
+    },
+    "african violet": {
+      "display_name": "African Violet",
+      "aliases": [
+        "african violet",
+        "saintpaulia"
+      ],
+      "water": "Water when the top soil feels dry; keep lightly moist and avoid wetting the leaves",
+      "light": "Bright indirect light",
+      "soil": "Light, airy well-draining potting mix",
+      "fertilizer": "Balanced liquid fertilizer every 4-6 weeks while flowering",
+      "source": "general horticultural guidance"
+    },
+    "asparagus fern": {
+      "display_name": "Asparagus Fern",
+      "aliases": [
+        "asparagus fern",
+        "asparagus setaceus"
+      ],
+      "water": "Water when the top soil is dry; keep slightly moist",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted balanced fertilizer monthly in spring and summer",
+      "source": "general horticultural guidance"
+    },
+    "begonia": {
+      "display_name": "Begonia",
+      "aliases": [
+        "begonia"
+      ],
+      "water": "Water when the top soil is dry; avoid soggy soil",
+      "light": "Bright indirect light",
+      "soil": "Well-draining, slightly acidic potting mix",
+      "fertilizer": "Balanced fertilizer every 2-4 weeks in the growing season",
+      "source": "general horticultural guidance"
+    },
+    "birds nest fern": {
+      "display_name": "Bird's Nest Fern",
+      "aliases": [
+        "birds nest fern",
+        "asplenium nidus"
+      ],
+      "water": "Water when the top soil is dry; keep soil evenly moist",
+      "light": "Medium to bright indirect light",
+      "soil": "Well-draining, moisture-retentive mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "cast iron plant": {
+      "display_name": "Cast Iron Plant",
+      "aliases": [
+        "cast iron plant",
+        "aspidistra"
+      ],
+      "water": "Water every 2-3 weeks when the top soil is dry",
+      "light": "Low to bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer every 2 months in spring and summer",
+      "source": "general horticultural guidance"
+    },
+    "chinese money plant": {
+      "display_name": "Chinese Money Plant",
+      "aliases": [
+        "chinese money plant",
+        "pilea"
+      ],
+      "water": "Water when the top soil is dry",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "christmas cactus": {
+      "display_name": "Christmas Cactus",
+      "aliases": [
+        "christmas cactus",
+        "schlumbergera"
+      ],
+      "water": "Water when the top soil is dry; reduce watering in autumn",
+      "light": "Bright indirect light",
+      "soil": "Cactus / well-draining mix",
+      "fertilizer": "Cactus fertilizer every 4-6 weeks in the growing season",
+      "source": "general horticultural guidance"
+    },
+    "chrysanthemum": {
+      "display_name": "Chrysanthemum",
+      "aliases": [
+        "chrysanthemum",
+        "mum"
+      ],
+      "water": "Water regularly; keep soil evenly moist",
+      "light": "Full sun to bright light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer every 2 weeks while flowering",
+      "source": "general horticultural guidance"
+    },
+    "ctenanthe": {
+      "display_name": "Ctenanthe",
+      "aliases": [
+        "ctenanthe"
+      ],
+      "water": "Water when the top soil is dry; keep soil lightly moist",
+      "light": "Medium to bright indirect light",
+      "soil": "Well-draining, moisture-retentive mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "daffodil": {
+      "display_name": "Daffodil",
+      "aliases": [
+        "daffodil",
+        "narcissus"
+      ],
+      "water": "Water regularly while growing; let the soil dry slightly after flowering",
+      "light": "Full sun to bright light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Bulb fertilizer at planting; light feeding during growth",
+      "source": "general horticultural guidance"
+    },
+    "dracaena": {
+      "display_name": "Dracaena",
+      "aliases": [
+        "dracaena",
+        "dragon tree"
+      ],
+      "water": "Water every 1-2 weeks when the top soil is dry",
+      "light": "Medium to bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer every 2 months",
+      "source": "general horticultural guidance"
+    },
+    "dumb cane": {
+      "display_name": "Dumb Cane",
+      "aliases": [
+        "dumb cane",
+        "dieffenbachia"
+      ],
+      "water": "Water when the top soil is dry",
+      "light": "Bright indirect light, no direct sun",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer monthly in spring and summer",
+      "source": "general horticultural guidance"
+    },
+    "elephant ear": {
+      "display_name": "Elephant Ear",
+      "aliases": [
+        "elephant ear",
+        "alocasia"
+      ],
+      "water": "Water when the top soil is dry; keep soil lightly moist",
+      "light": "Bright indirect light",
+      "soil": "Well-draining, rich potting mix",
+      "fertilizer": "Balanced fertilizer every 2-4 weeks in the growing season",
+      "source": "general horticultural guidance"
+    },
+    "hyacinth": {
+      "display_name": "Hyacinth",
+      "aliases": [
+        "hyacinth",
+        "hyacinthus"
+      ],
+      "water": "Keep soil moist while growing; reduce watering after flowering",
+      "light": "Bright light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Bulb fertilizer at planting",
+      "source": "general horticultural guidance"
+    },
+    "iron cross begonia": {
+      "display_name": "Iron Cross Begonia",
+      "aliases": [
+        "iron cross begonia",
+        "begonia masoniana"
+      ],
+      "water": "Water when the top soil is dry; avoid wetting the leaves",
+      "light": "Bright indirect light",
+      "soil": "Well-draining, airy mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "kalanchoe": {
+      "display_name": "Kalanchoe",
+      "aliases": [
+        "kalanchoe"
+      ],
+      "water": "Water every 2-3 weeks when the soil is dry",
+      "light": "Bright light with some direct sun",
+      "soil": "Cactus / well-draining mix",
+      "fertilizer": "Succulent fertilizer every 4-6 weeks in the growing season",
+      "source": "general horticultural guidance"
+    },
+    "lilium": {
+      "display_name": "Lilium / Daylily",
+      "aliases": [
+        "lilium",
+        "hemerocallis",
+        "daylily"
+      ],
+      "water": "Water regularly; keep soil moist",
+      "light": "Full sun to bright light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer in spring and after flowering",
+      "source": "general horticultural guidance"
+    },
+    "lily of the valley": {
+      "display_name": "Lily of the Valley",
+      "aliases": [
+        "lily of the valley",
+        "convallaria"
+      ],
+      "water": "Keep soil evenly moist",
+      "light": "Medium to bright indirect light",
+      "soil": "Well-draining, moisture-retentive mix",
+      "fertilizer": "Light balanced fertilizer in spring",
+      "source": "general horticultural guidance"
+    },
+    "parlor palm": {
+      "display_name": "Parlor Palm",
+      "aliases": [
+        "parlor palm",
+        "chamaedorea"
+      ],
+      "water": "Water when the top soil is dry; keep lightly moist",
+      "light": "Medium to bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted balanced fertilizer every 6-8 weeks",
+      "source": "general horticultural guidance"
+    },
+    "poinsettia": {
+      "display_name": "Poinsettia",
+      "aliases": [
+        "poinsettia",
+        "euphorbia pulcherrima"
+      ],
+      "water": "Water when the top soil is dry",
+      "light": "Bright indirect light; needs long dark nights to colour",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer every 2 weeks while growing",
+      "source": "general horticultural guidance"
+    },
+    "polka dot plant": {
+      "display_name": "Polka Dot Plant",
+      "aliases": [
+        "polka dot plant",
+        "hypoestes"
+      ],
+      "water": "Water when the top soil is dry; keep lightly moist",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "ponytail palm": {
+      "display_name": "Ponytail Palm",
+      "aliases": [
+        "ponytail palm",
+        "beaucarnea"
+      ],
+      "water": "Water every 2-3 weeks; let the soil dry completely",
+      "light": "Bright light with some direct sun",
+      "soil": "Cactus / well-draining mix",
+      "fertilizer": "Succulent fertilizer 2-3 times a year",
+      "source": "general horticultural guidance"
+    },
+    "prayer plant": {
+      "display_name": "Prayer Plant",
+      "aliases": [
+        "prayer plant",
+        "maranta"
+      ],
+      "water": "Water when the top soil is dry; keep slightly moist",
+      "light": "Medium indirect light",
+      "soil": "Well-draining, moisture-retentive mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "sago palm": {
+      "display_name": "Sago Palm",
+      "aliases": [
+        "sago palm",
+        "cycas"
+      ],
+      "water": "Water every 2-3 weeks; let the soil dry between waterings",
+      "light": "Bright light",
+      "soil": "Well-draining sandy mix",
+      "fertilizer": "Palm / slow-release fertilizer 2-3 times a year",
+      "source": "general horticultural guidance"
+    },
+    "schefflera": {
+      "display_name": "Schefflera",
+      "aliases": [
+        "schefflera",
+        "umbrella plant"
+      ],
+      "water": "Water when the top soil is dry",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Balanced fertilizer monthly in the growing season",
+      "source": "general horticultural guidance"
+    },
+    "tradescantia": {
+      "display_name": "Tradescantia",
+      "aliases": [
+        "tradescantia",
+        "inch plant"
+      ],
+      "water": "Water when the top soil is dry; keep lightly moist",
+      "light": "Bright indirect light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Diluted balanced fertilizer monthly",
+      "source": "general horticultural guidance"
+    },
+    "tulip": {
+      "display_name": "Tulip",
+      "aliases": [
+        "tulip"
+      ],
+      "water": "Water regularly while growing; reduce watering after flowering",
+      "light": "Full sun to bright light",
+      "soil": "Well-draining potting mix",
+      "fertilizer": "Bulb fertilizer at planting",
+      "source": "general horticultural guidance"
+    },
+    "venus flytrap": {
+      "display_name": "Venus Flytrap",
+      "aliases": [
+        "venus flytrap",
+        "dionaea"
+      ],
+      "water": "Keep soil wet with distilled or rain water; never tap water",
+      "light": "Full sun to very bright light",
+      "soil": "Nutrient-free peat / sphagnum moss mix",
+      "fertilizer": "Do not fertilise; feed insects only sparingly",
+      "source": "general horticultural guidance"
+    },
+    "yucca": {
+      "display_name": "Yucca",
+      "aliases": [
+        "yucca"
+      ],
+      "water": "Water every 2-3 weeks; let the soil dry completely",
+      "light": "Bright light with direct sun",
+      "soil": "Well-draining sandy mix",
+      "fertilizer": "Succulent fertilizer 2-3 times a year",
+      "source": "general horticultural guidance"
     }
   }
 }

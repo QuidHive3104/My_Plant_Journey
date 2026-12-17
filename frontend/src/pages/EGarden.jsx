@@ -1,10 +1,35 @@
-
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { plants } from '../data/plants';
 import './EGarden.css';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function EGarden() {
   const navigate = useNavigate();
+  const [reminders, setReminders] = useState([]);
+
+  useEffect(() => {
+    const fetchReminders = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/reminders`);
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          setReminders(json.data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch reminders for E-Garden:', err);
+      }
+    };
+
+    fetchReminders();
+  }, []);
+
+  const getNextReminder = (plantId) => {
+    return reminders.find(
+      (r) => String(r.plant_id) === String(plantId) && r.is_active
+    );
+  };
 
   return (
     <div className="egarden-page">
@@ -23,36 +48,61 @@ export default function EGarden() {
 
         <section className="egarden-content">
           <div className="plant-grid">
-            {plants.map((plant) => (
-              <article
-                className="plant-card"
-                key={plant.id}
-                onClick={() => navigate(`/e-garden/${plant.id}`)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    navigate(`/e-garden/${plant.id}`);
-                  }
-                }}
-              >
-                <img
-                  src={plant.image}
-                  alt={plant.name}
-                  className="plant-image"
-                />
+            {plants.map((plant) => {
+              const nextReminder = getNextReminder(plant.id);
+              const isOverdue =
+                nextReminder && new Date(nextReminder.next_due_date) < new Date();
 
-                <h3>{plant.name}</h3>
-
-                <span
-                  className={`health-badge ${
-                    plant.health === 'Healthy' ? 'healthy' : 'needs-care'
-                  }`}
+              return (
+                <article
+                  className="plant-card"
+                  key={plant.id}
+                  onClick={() => navigate(`/e-garden/${plant.id}`)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      navigate(`/e-garden/${plant.id}`);
+                    }
+                  }}
                 >
-                  {plant.health}
-                </span>
-              </article>
-            ))}
+                  <img
+                    src={plant.image}
+                    alt={plant.name}
+                    className="plant-image"
+                  />
+
+                  <h3>{plant.name}</h3>
+
+                  <div className="plant-card-meta">
+                    <span
+                      className={`health-badge ${
+                        plant.health === 'Healthy' ? 'healthy' : 'needs-care'
+                      }`}
+                    >
+                      {plant.health}
+                    </span>
+
+                    {nextReminder && (
+                      <span
+                        className={`reminder-badge ${
+                          isOverdue ? 'overdue' : 'upcoming'
+                        }`}
+                        title={`Due: ${new Date(
+                          nextReminder.next_due_date
+                        ).toLocaleString()}`}
+                      >
+                        ⏰ {nextReminder.task_type} ·{' '}
+                        {new Date(nextReminder.next_due_date).toLocaleDateString(
+                          undefined,
+                          { month: 'short', day: 'numeric' }
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       </main>

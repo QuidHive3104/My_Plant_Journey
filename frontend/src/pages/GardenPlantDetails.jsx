@@ -4,14 +4,15 @@ import { plants } from '../data/plants';
 import { getLevelFromPoints } from '../utils/levelCalculator';
 import { supabase } from '../lib/supabaseClient';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function GardenPlantDetails() {
   const { plantId } = useParams();
   const navigate = useNavigate();
   const [isWatering, setIsWatering] = useState(false);
 
-  const plant = plants.find(
-    (item) => item.id === Number(plantId)
-  );
+  // Look up plant directly from ../data/plants
+  const plant = plants.find((p) => String(p.id) === String(plantId));
 
   const handleLogCare = async () => {
     setIsWatering(true);
@@ -70,7 +71,7 @@ export default function GardenPlantDetails() {
         onClick={() => navigate('/e-garden')} 
         className="text-brand-text font-bold text-lg mb-4 flex items-center hover:text-brand-primary transition"
       >
-        ← Back to Garden
+        ← Back to E-Garden
       </button>
 
       <main className="max-w-4xl mx-auto">
@@ -124,8 +125,77 @@ export default function GardenPlantDetails() {
               {isWatering ? 'Logging...' : '💧 Log Watering (+1 Point)'}
             </button>
           </div>
-        </section>
-      </main>
+        )}
+      </div>
+
+      {/* 2. CARE REMINDERS SECTION (BOTTOM) */}
+      <div className="rounded-xl border bg-white p-6 shadow-sm">
+        <h3 className="text-lg font-semibold mb-3">Care Reminders</h3>
+
+        <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
+          <select value={taskType} onChange={(e) => setTaskType(e.target.value)} className="border rounded p-2">
+            <option value="Watering">Watering</option>
+            <option value="Fertilizing">Fertilizing</option>
+            <option value="Pruning">Pruning</option>
+            <option value="Misting / Sunlight">Misting / Sunlight</option>
+          </select>
+
+          <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className="border rounded p-2">
+            <option value="Daily">Daily</option>
+            <option value="Every 3 Days">Every 3 Days</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Bi-weekly">Bi-weekly</option>
+            <option value="Monthly">Monthly</option>
+          </select>
+
+          <input
+            type="datetime-local"
+            value={nextDueDate}
+            onChange={(e) => setNextDueDate(e.target.value)}
+            required
+            className="border rounded p-2"
+          />
+
+          <button type="submit" disabled={loading} className="rounded bg-emerald-600 text-white px-3 py-2">
+            {loading ? 'Saving...' : 'Add Reminder'}
+          </button>
+        </form>
+
+        {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
+
+        {reminders.length === 0 ? (
+          <p className="text-sm text-gray-500">No care reminders scheduled for this plant yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {reminders.map((r) => (
+              <li key={r.id} className="flex items-center justify-between border rounded p-2 text-sm">
+                <div>
+                  <span className="font-medium">{r.task_type}</span> · <span>{r.frequency}</span>
+                  <div className="text-gray-500">
+                    Next due: {new Date(r.next_due_date).toLocaleString()}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(r)}
+                    className="px-2 py-1 rounded border text-xs"
+                  >
+                    {r.is_active ? 'Active' : 'Paused'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(r.id)}
+                    className="px-2 py-1 rounded border text-red-600 text-xs"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
