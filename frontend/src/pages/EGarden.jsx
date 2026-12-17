@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { plants } from '../data/plants';
+import { supabase } from '../lib/supabaseClient';
 import './EGarden.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -8,6 +9,7 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 export default function EGarden() {
   const navigate = useNavigate();
   const [reminders, setReminders] = useState([]);
+  const [myPlants, setMyPlants] = useState([]);
 
   useEffect(() => {
     const fetchReminders = async () => {
@@ -25,11 +27,46 @@ export default function EGarden() {
     fetchReminders();
   }, []);
 
+  // KAN-68: plants added from Dr. Plant (stored in Supabase plants table, own rows only)
+  useEffect(() => {
+    const fetchMyPlants = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const res = await fetch(`${API_BASE}/api/plants`);
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          setMyPlants(json.data.filter((p) => p.user_id === user.id));
+        }
+      } catch (err) {
+        console.error('Failed to fetch my plants for E-Garden:', err);
+      }
+    };
+
+    fetchMyPlants();
+  }, []);
+
   const getNextReminder = (plantId) => {
     return reminders.find(
       (r) => String(r.plant_id) === String(plantId) && r.is_active
     );
   };
+
+  // static demo plants + the user's own plants from the database
+  const cards = [
+    ...plants.map((p) => ({
+      id: p.id,
+      name: p.name,
+      image: p.image,
+      health: p.health,
+    })),
+    ...myPlants.map((p) => ({
+      id: p.id,
+      name: p.name,
+      image: p.photo_url || null,
+      health: p.health_status || 'Healthy',
+    })),
+  ];
 
   return (
     <div className="egarden-page">
@@ -48,7 +85,7 @@ export default function EGarden() {
 
         <section className="egarden-content">
           <div className="plant-grid">
-            {plants.map((plant) => {
+            {cards.map((plant) => {
               const nextReminder = getNextReminder(plant.id);
               const isOverdue =
                 nextReminder && new Date(nextReminder.next_due_date) < new Date();
@@ -56,7 +93,7 @@ export default function EGarden() {
               return (
                 <article
                   className="plant-card"
-                  key={plant.id}
+                  key={String(plant.id)}
                   onClick={() => navigate(`/e-garden/${plant.id}`)}
                   role="button"
                   tabIndex={0}
@@ -66,11 +103,20 @@ export default function EGarden() {
                     }
                   }}
                 >
-                  <img
-                    src={plant.image}
-                    alt={plant.name}
-                    className="plant-image"
-                  />
+                  {plant.image ? (
+                    <img
+                      src={plant.image}
+                      alt={plant.name}
+                      className="plant-image"
+                    />
+                  ) : (
+                    <div
+                      className="plant-image"
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}
+                    >
+                      🪴
+                    </div>
+                  )}
 
                   <h3>{plant.name}</h3>
 

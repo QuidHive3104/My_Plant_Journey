@@ -71,6 +71,32 @@ app.post('/api/care-log', async (req, res) => {
   }
 });
 
+//KAN-68
+// GET /api/care-logs?plant_id=... - list care history (newest first), optionally for one plant
+app.get('/api/care-logs', async (req, res) => {
+  try {
+    let query = supabase
+      .from('care_logs')
+      .select('*')
+      .order('timestamp', { ascending: false });
+
+    if (req.query.plant_id) {
+      query = query.eq('plant_id', req.query.plant_id);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    console.error('Server error in GET /api/care-logs:', err.message);
+    res.status(500).json({ success: false, error: 'Internal Server Error' });
+  }
+});
+
 //KAN-51
 // PATCH /api/plants/:id/diagnosis - Save AI diagnosis result to plants table
 app.patch('/api/plants/:id/diagnosis', async (req, res) => {
@@ -103,6 +129,39 @@ app.patch('/api/plants/:id/diagnosis', async (req, res) => {
     res.status(200).json({ success: true, data });
   } catch (err) {
     console.error('Server error in PATCH /api/plants/:id/diagnosis:', err.message);
+    res.status(500).json({ success: false, error: 'Internal Server Error' });
+  }
+});
+
+//KAN-68
+// DELETE /api/plants/:id - Remove a plant from the garden
+app.delete('/api/plants/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // child rows first (their FK to plants has no ON DELETE CASCADE)
+    for (const table of ['care_logs', 'reminders', 'diagnoses']) {
+      const { error: childErr } = await supabase
+        .from(table)
+        .delete()
+        .eq('plant_id', id);
+      if (childErr && !/does not exist|schema cache/i.test(childErr.message)) {
+        return res.status(400).json({ success: false, error: childErr.message });
+      }
+    }
+
+    const { error } = await supabase
+      .from('plants')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+
+    res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('Server error in DELETE /api/plants/:id:', err.message);
     res.status(500).json({ success: false, error: 'Internal Server Error' });
   }
 });
