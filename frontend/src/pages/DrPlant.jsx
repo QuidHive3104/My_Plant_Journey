@@ -15,7 +15,6 @@ import {
 
 const API_BASE = "http://localhost:5000";
 
-// "Monstera Deliciosa (Monstera deliciosa)" -> "monstera deliciosa"
 function normalizeName(s) {
   return String(s || "")
     .toLowerCase()
@@ -25,19 +24,69 @@ function normalizeName(s) {
 
 export default function DrPlant() {
   const [messages, setMessages] = useState([]);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [editingChatId, setEditingChatId] = useState(null); // 🌟 rename state
+  const [editingTitle, setEditingTitle] = useState("");     // 🌟 rename input
   const [input, setInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [plants, setPlants] = useState([]);
   const [selectedPlantId, setSelectedPlantId] = useState("");
-  const [aiStatus, setAiStatus] = useState("loading"); // loading | ready | error
+  const [aiStatus, setAiStatus] = useState("loading");
   const [aiError, setAiError] = useState("");
   const navigate = useNavigate();
 
   const models = useRef({ species: null, disease: null });
-  const retryRef = useRef(null);       // hidden input used by "Upload another photo"
+  const retryRef = useRef(null);
   const retryModeRef = useRef("identify");
 
-  // Fetch user's plants so they can select which plant receives the diagnosis
+  // Load chat history from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem("drPlantChatHistory");
+    if (saved) {
+      try {
+        setChatHistory(JSON.parse(saved));
+      } catch {
+        /* ignore corrupt storage */
+      }
+    }
+  }, []);
+
+  // Auto-save current chat to sidebar + localStorage
+  useEffect(() => {
+    if (messages.length === 0) return;
+
+    const firstUser = messages.find((m) => m.role === "user");
+    const defaultTitle =
+      firstUser?.prompt ||
+      firstUser?.content?.slice(0, 25) ||
+      "New Chat";
+
+    setChatHistory((prev) => {
+      const existing = prev.find((c) => c.id === activeChatId);
+      const updated = existing
+        ? prev.map((c) =>
+            c.id === activeChatId ? { ...c, messages } : c
+          )
+        : [
+            { id: Date.now(), title: defaultTitle, messages },
+            ...prev,
+          ];
+      localStorage.setItem("drPlantChatHistory", JSON.stringify(updated));
+      return updated;
+    });
+
+    if (!activeChatId) {
+      setChatHistory((prev) => {
+        const newest = prev[0];
+        if (newest) setActiveChatId(newest.id);
+        return prev;
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
+
+  // Fetch user's plants
   useEffect(() => {
     const fetchPlants = async () => {
       try {
@@ -45,19 +94,16 @@ export default function DrPlant() {
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
           setPlants(json.data);
-          if (json.data.length > 0) {
-            setSelectedPlantId(json.data[0].id);
-          }
+          if (json.data.length > 0) setSelectedPlantId(json.data[0].id);
         }
       } catch (err) {
         console.error("Failed to load plants for Dr. Plant:", err);
       }
     };
-
     fetchPlants();
   }, []);
 
-  // Load the real TensorFlow.js models (species 47 classes + disease 38 classes)
+  // Load TFJS models
   useEffect(() => {
     (async () => {
       try {
@@ -65,7 +111,7 @@ export default function DrPlant() {
         try {
           models.current.disease = await loadModel("/models/disease");
         } catch {
-          /* disease model is optional */
+          /* disease optional */
         }
         for (const m of Object.values(models.current)) {
           if (m) await warmUp(m.model);
@@ -81,9 +127,10 @@ export default function DrPlant() {
   const addAi = (msg) => setMessages((prev) => [...prev, msg]);
 
   const patchMsg = (index, fields) =>
-    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, ...fields } : m)));
+    setMessages((prev) =>
+      prev.map((m, i) => (i === index ? { ...m, ...fields } : m))
+    );
 
-  // "Upload another photo" -> open the file picker again with the same action type
   const handleRetry = (mode) => {
     retryModeRef.current = mode || "identify";
     if (retryRef.current) {
@@ -92,20 +139,21 @@ export default function DrPlant() {
     }
   };
 
-  // Image upload -> run the real model -> build the AI reply
+  // Image upload -> run model
   const handleImageChange = async (e, actionType) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    e.target.value = ""; // allow choosing the same file again
+    e.target.value = "";
 
     const imageUrl = URL.createObjectURL(file);
-
-    // Add user message
     const userMsg = {
       role: "user",
       type: "image",
       content: imageUrl,
-      prompt: actionType === "diagnose" ? "Diagnose this plant" : "Identify this species",
+      prompt:
+        actionType === "diagnose"
+          ? "Diagnose this plant"
+          : "Identify this species",
     };
     setMessages((prev) => [...prev, userMsg]);
 
@@ -140,10 +188,11 @@ export default function DrPlant() {
             kind: "low",
             mode: "diagnose",
             p: best.p,
-            content: `Confidence is under ${Math.round(CONFIDENCE_MIN * 100)}%. Try again with one leaf filling the frame on a plain background.`,
+            content: `Confidence is under ${Math.round(
+              CONFIDENCE_MIN * 100
+            )}%. Try again with one leaf filling the frame on a plain background.`,
           });
         } else {
-          // also run the houseplant species model on the same photo -> "Plant: <species> (xx%)"
           let speciesGuess = null;
           const spModel = models.current.species;
           if (spModel) {
@@ -158,12 +207,14 @@ export default function DrPlant() {
             }
           }
 
-          // crop name from the label:  "Tomato___Late_blight" -> "Tomato"
           const crop = best.label.includes("___")
-            ? best.label.split("___")[0].replace(/_/g, " ").replace(/\s+/g, " ").trim()
+            ? best.label
+                .split("___")[0]
+                .replace(/_/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
             : "";
 
-          // refresh the garden so the chips show the user's own plants
           let garden = plants;
           try {
             const res = await fetch(`${API_BASE}/api/plants`);
@@ -173,7 +224,7 @@ export default function DrPlant() {
               setPlants(json.data);
             }
           } catch {
-            /* keep the plants we already had */
+            /* ignore */
           }
 
           let myId = null;
@@ -185,11 +236,12 @@ export default function DrPlant() {
           }
           const mine = (garden || []).filter((pl) => !myId || pl.user_id === myId);
 
-          // KAN-68: does the user's E-Garden already have this species?
-          // (use the species model name — NOT the crop name from the disease label)
           const spName = speciesGuess?.label || "";
           const dupPlants = spName
-            ? mine.filter((pl) => normalizeName(pl.species || pl.name) === normalizeName(spName))
+            ? mine.filter(
+                (pl) =>
+                  normalizeName(pl.species || pl.name) === normalizeName(spName)
+              )
             : [];
 
           addAi({
@@ -200,8 +252,8 @@ export default function DrPlant() {
             crop,
             p: best.p,
             file,
-            saveState: "ask", // ask | saving | saved | error
-            addState: "idle", // idle | saving | added | error
+            saveState: "ask",
+            addState: "idle",
             speciesLabel: speciesGuess?.label || null,
             speciesP: speciesGuess?.p ?? null,
             dupPlants,
@@ -211,7 +263,7 @@ export default function DrPlant() {
         return;
       }
 
-      // ---- Identify species ----
+      // Identify species
       if (low) {
         addAi({
           role: "ai",
@@ -226,7 +278,6 @@ export default function DrPlant() {
       const careKey = speciesMap.map[best.label] || null;
       const care = careKey ? careLookup.species[careKey] : null;
 
-      // Refresh the garden to check whether this species is already there
       let garden = plants;
       try {
         const res = await fetch(`${API_BASE}/api/plants`);
@@ -237,10 +288,9 @@ export default function DrPlant() {
           setSelectedPlantId((prev) => prev || json.data[0]?.id || "");
         }
       } catch {
-        /* keep the plants we already had */
+        /* ignore */
       }
 
-      // only the logged-in user's own plants count as "already in your garden"
       let myId = null;
       try {
         const { data: { user } } = await supabase.auth.getUser();
@@ -250,7 +300,8 @@ export default function DrPlant() {
       }
       const mine = (garden || []).filter((pl) => !myId || pl.user_id === myId);
       const dup = mine.find(
-        (pl) => normalizeName(pl.species || pl.name) === normalizeName(best.label)
+        (pl) =>
+          normalizeName(pl.species || pl.name) === normalizeName(best.label)
       );
 
       addAi({
@@ -265,15 +316,17 @@ export default function DrPlant() {
         content: `This looks like **${best.label}** (${pct}%).`,
       });
     } catch (err) {
-      addAi({ role: "ai", kind: "info", content: `Something went wrong: ${err.message}` });
+      addAi({
+        role: "ai",
+        kind: "info",
+        content: `Something went wrong: ${err.message}`,
+      });
     }
   };
 
-  // "Yes, add" -> upload the photo to Supabase Storage -> POST /api/plants
   const handleAddToGarden = async (index) => {
     const msg = messages[index];
     if (!msg || msg.addState === "saving" || msg.addState === "added") return;
-
     patchMsg(index, { addState: "saving", addError: "" });
 
     try {
@@ -285,13 +338,17 @@ export default function DrPlant() {
         try {
           const ext = (msg.file.name.split(".").pop() || "jpg").toLowerCase();
           const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-          const { error: upErr } = await supabase.storage.from("plant-photos").upload(path, msg.file);
+          const { error: upErr } = await supabase.storage
+            .from("plant-photos")
+            .upload(path, msg.file);
           if (!upErr) {
-            const { data } = supabase.storage.from("plant-photos").getPublicUrl(path);
+            const { data } = supabase.storage
+              .from("plant-photos")
+              .getPublicUrl(path);
             photoUrl = data?.publicUrl || null;
           }
         } catch {
-          /* photo upload failed -> still add the plant without a photo */
+          /* ignore */
         }
       }
 
@@ -314,7 +371,6 @@ export default function DrPlant() {
 
       patchMsg(index, { addState: "added", photoUrl });
 
-      // refresh the Target Plant dropdown
       try {
         const r = await fetch(`${API_BASE}/api/plants`);
         const j = await r.json();
@@ -323,11 +379,15 @@ export default function DrPlant() {
         /* ignore */
       }
     } catch (err) {
-      patchMsg(index, { addState: "error", addError: err.message || "Could not add this plant" });
+      patchMsg(index, {
+        addState: "error",
+        addError: err.message || "Could not add this plant",
+      });
     }
   };
 
-  const handleDismiss = (index) => patchMsg(index, { addState: "dismissed" });
+  const handleDismiss = (index) =>
+    patchMsg(index, { addState: "dismissed" });
 
   const handleSendText = (e) => {
     e.preventDefault();
@@ -351,15 +411,61 @@ export default function DrPlant() {
   const startNewChat = () => {
     setMessages([]);
     setInput("");
+    setActiveChatId(null);
   };
 
-  // KAN-68: Diagnose -> user picked a plant chip -> PATCH diagnosis + POST care-log (cure history)
+  const loadChat = (chat) => {
+    setMessages(chat.messages);
+    setActiveChatId(chat.id);
+    setInput("");
+  };
+
+  // 🌟 RENAME CHAT
+  const startRenameChat = (chat, e) => {
+    e.stopPropagation();
+    setEditingChatId(chat.id);
+    setEditingTitle(chat.title);
+  };
+
+  const saveRename = (id) => {
+    const trimmed = editingTitle.trim();
+    if (!trimmed) {
+      setEditingChatId(null);
+      return;
+    }
+    setChatHistory((prev) => {
+      const updated = prev.map((c) =>
+        c.id === id ? { ...c, title: trimmed } : c
+      );
+      localStorage.setItem("drPlantChatHistory", JSON.stringify(updated));
+      return updated;
+    });
+    setEditingChatId(null);
+    setEditingTitle("");
+  };
+
+  // 🌟 DELETE CHAT
+  const deleteChat = (id, e) => {
+    e.stopPropagation();
+    setChatHistory((prev) => {
+      const updated = prev.filter((c) => c.id !== id);
+      localStorage.setItem("drPlantChatHistory", JSON.stringify(updated));
+      return updated;
+    });
+    if (activeChatId === id) {
+      setMessages([]);
+      setActiveChatId(null);
+    }
+  };
+
   const handleSaveDiagnosisTo = async (index, plant) => {
     const msg = messages[index];
     if (!msg || msg.saveState === "saving") return;
     patchMsg(index, { saveState: "saving", saveError: "" });
 
-    const diagnosisText = `${diseaseLabel(msg.label)} (${(msg.p * 100).toFixed(1)}%)`;
+    const diagnosisText = `${diseaseLabel(msg.label)} (${(msg.p * 100).toFixed(
+      1
+    )}%)`;
 
     try {
       const res = await fetch(`${API_BASE}/api/plants/${plant.id}/diagnosis`, {
@@ -371,9 +477,9 @@ export default function DrPlant() {
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) throw new Error(json.error || "Could not save diagnosis");
+      if (!res.ok || !json.success)
+        throw new Error(json.error || "Could not save diagnosis");
 
-      // KAN-68: log the cure history
       try {
         await fetch(`${API_BASE}/api/care-log`, {
           method: "POST",
@@ -385,22 +491,29 @@ export default function DrPlant() {
           }),
         });
       } catch {
-        /* history log is optional */
+        /* ignore */
       }
 
-      patchMsg(index, { saveState: "saved", savedName: plant.name || plant.species });
+      patchMsg(index, {
+        saveState: "saved",
+        savedName: plant.name || plant.species,
+      });
     } catch (err) {
-      patchMsg(index, { saveState: "error", saveError: err.message || "Could not save diagnosis" });
+      patchMsg(index, {
+        saveState: "error",
+        saveError: err.message || "Could not save diagnosis",
+      });
     }
   };
 
-  // KAN-68: Diagnose -> plant not in the garden -> add it (with the uploaded photo) + log history
   const handleAddDiagnosedPlant = async (index) => {
     const msg = messages[index];
     if (!msg || msg.addState === "saving" || msg.addState === "added") return;
     patchMsg(index, { addState: "saving", addError: "" });
 
-    const diagnosisText = `${diseaseLabel(msg.label)} (${(msg.p * 100).toFixed(1)}%)`;
+    const diagnosisText = `${diseaseLabel(msg.label)} (${(msg.p * 100).toFixed(
+      1
+    )}%)`;
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -411,13 +524,17 @@ export default function DrPlant() {
         try {
           const ext = (msg.file.name.split(".").pop() || "jpg").toLowerCase();
           const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-          const { error: upErr } = await supabase.storage.from("plant-photos").upload(path, msg.file);
+          const { error: upErr } = await supabase.storage
+            .from("plant-photos")
+            .upload(path, msg.file);
           if (!upErr) {
-            const { data } = supabase.storage.from("plant-photos").getPublicUrl(path);
+            const { data } = supabase.storage
+              .from("plant-photos")
+              .getPublicUrl(path);
             photoUrl = data?.publicUrl || null;
           }
         } catch {
-          /* keep photoUrl null */
+          /* ignore */
         }
       }
 
@@ -435,9 +552,9 @@ export default function DrPlant() {
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) throw new Error(json.error || "Could not add this plant");
+      if (!res.ok || !json.success)
+        throw new Error(json.error || "Could not add this plant");
 
-      // log the cure history for the newly added plant
       const newPlant = Array.isArray(json.data) ? json.data[0] : json.data;
       if (newPlant?.id) {
         try {
@@ -451,30 +568,29 @@ export default function DrPlant() {
             }),
           });
         } catch {
-          /* optional */
+          /* ignore */
         }
       }
 
       patchMsg(index, { addState: "added" });
 
-      // refresh my plants for the chips
       try {
         const r = await fetch(`${API_BASE}/api/plants`);
         const j = await r.json();
-        if (j.success && Array.isArray(j.data)) {
-          setPlants(j.data);
-        }
+        if (j.success && Array.isArray(j.data)) setPlants(j.data);
       } catch {
         /* ignore */
       }
     } catch (err) {
-      patchMsg(index, { addState: "error", addError: err.message || "Could not add this plant" });
+      patchMsg(index, {
+        addState: "error",
+        addError: err.message || "Could not add this plant",
+      });
     }
   };
 
   return (
     <div className="flex h-[calc(100vh-80px)] bg-brand-bg overflow-hidden">
-      {/* hidden input used by the "Upload another photo" button */}
       <input
         ref={retryRef}
         type="file"
@@ -501,18 +617,58 @@ export default function DrPlant() {
           <p className="text-xs font-bold text-brand-dark/50 uppercase tracking-wider mb-2">
             Recent
           </p>
-          <button className="w-full text-left text-sm p-2 rounded-lg hover:bg-white/50 text-brand-text truncate">
-            Monstera Diagnosis
-          </button>
-          <button className="w-full text-left text-sm p-2 rounded-lg hover:bg-white/50 text-brand-text truncate">
-            How to water Bonsai
-          </button>
+
+          {chatHistory.map((chat) => (
+            <div
+              key={chat.id}
+              onClick={() => loadChat(chat)}
+              className={`group flex items-center justify-between p-2 rounded-lg cursor-pointer transition ${
+                activeChatId === chat.id
+                  ? "bg-white/50 text-brand-dark font-bold"
+                  : "text-brand-text hover:bg-white/50"
+              }`}
+            >
+              {editingChatId === chat.id ? (
+                <input
+                  autoFocus
+                  value={editingTitle}
+                  onChange={(e) => setEditingTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") saveRename(chat.id);
+                    if (e.key === "Escape") setEditingChatId(null);
+                  }}
+                  onBlur={() => saveRename(chat.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex-1 text-sm bg-white border border-brand-dark/30 rounded px-2 py-1 outline-none"
+                />
+              ) : (
+                <>
+                  <span className="truncate flex-1">{chat.title}</span>
+                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                    <button
+                      onClick={(e) => startRenameChat(chat, e)}
+                      className="text-xs p-1 hover:text-brand-primary"
+                      title="Rename"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={(e) => deleteChat(chat.id, e)}
+                      className="text-xs p-1 hover:text-red-600"
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
         </div>
       </div>
 
       {/* 🟢 MAIN CHAT AREA */}
       <div className="flex-1 flex flex-col relative">
-        {/* Header with Target Plant Selector */}
         <div className="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-brand-dark/10">
           <button
             className="md:hidden text-brand-dark font-bold"
@@ -552,7 +708,6 @@ export default function DrPlant() {
         {/* Chat History / Greeting */}
         <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center">
           {messages.length === 0 ? (
-            // 🌟 EMPTY STATE
             <div className="max-w-3xl w-full mt-10 md:mt-20 flex flex-col items-center">
               <h1 className="text-4xl md:text-5xl font-serif text-brand-dark mb-8 text-center flex items-center gap-3">
                 <span className="text-brand-primary">✺</span> How can I help your garden today?
@@ -560,13 +715,13 @@ export default function DrPlant() {
 
               {aiStatus !== "ready" && (
                 <p className="text-xs text-brand-text/60 mb-4">
-                  {aiStatus === "error" ? `AI model failed to load: ${aiError}` : "Loading AI model…"}
+                  {aiStatus === "error"
+                    ? `AI model failed to load: ${aiError}`
+                    : "Loading AI model…"}
                 </p>
               )}
 
-              {/* Action Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mb-8">
-                {/* Diagnose Card */}
                 <label className="glass-card p-6 flex flex-col items-center cursor-pointer hover:border-brand-primary transition group">
                   <div className="text-4xl mb-3 group-hover:scale-110 transition">🩺</div>
                   <h3 className="font-bold text-brand-dark text-lg">Diagnose Plant</h3>
@@ -581,7 +736,6 @@ export default function DrPlant() {
                   />
                 </label>
 
-                {/* Identify Card */}
                 <label className="glass-card p-6 flex flex-col items-center cursor-pointer hover:border-brand-primary transition group">
                   <div className="text-4xl mb-3 group-hover:scale-110 transition">🔍</div>
                   <h3 className="font-bold text-brand-dark text-lg">Identify Species</h3>
@@ -598,7 +752,6 @@ export default function DrPlant() {
               </div>
             </div>
           ) : (
-            // 🌟 CHAT BUBBLES
             <div className="w-full max-w-3xl space-y-6 pb-20">
               {messages.map((msg, index) => (
                 <div
@@ -625,7 +778,6 @@ export default function DrPlant() {
                       <div>
                         <p className="whitespace-pre-wrap">{msg.content}</p>
 
-                        {/* KAN-48: care card for a confident species result */}
                         {msg.kind === "species" && msg.care && (
                           <div className="mt-3 p-3 rounded-xl bg-white/70 border border-brand-dark/10 text-sm space-y-1">
                             <p className="font-bold text-brand-dark">{msg.care.display_name}</p>
@@ -641,7 +793,6 @@ export default function DrPlant() {
                           </p>
                         )}
 
-                        {/* Low confidence -> retake */}
                         {msg.kind === "low" && (
                           <div className="mt-3">
                             <button
@@ -654,7 +805,6 @@ export default function DrPlant() {
                           </div>
                         )}
 
-                        {/* Already in the garden */}
                         {msg.kind === "species" && msg.addState === "duplicate" && (
                           <div className="mt-3 pt-3 border-t border-brand-dark/10">
                             <p className="text-sm">
@@ -670,7 +820,6 @@ export default function DrPlant() {
                           </div>
                         )}
 
-                        {/* Ask to add */}
                         {msg.kind === "species" && (msg.addState === "asking" || msg.addState === "saving" || msg.addState === "error") && (
                           <div className="mt-3 pt-3 border-t border-brand-dark/10">
                             <p className="text-sm font-semibold mb-2">Add to your E-Garden?</p>
@@ -700,7 +849,6 @@ export default function DrPlant() {
                           </div>
                         )}
 
-                        {/* Added */}
                         {msg.kind === "species" && msg.addState === "added" && (
                           <div className="mt-3 pt-3 border-t border-brand-dark/10">
                             <p className="text-sm text-emerald-700 font-semibold">
@@ -716,14 +864,12 @@ export default function DrPlant() {
                           </div>
                         )}
 
-                        {/* Dismissed */}
                         {msg.kind === "species" && msg.addState === "dismissed" && (
                           <p className="mt-3 pt-3 border-t border-brand-dark/10 text-sm text-brand-text/70">
                             Okay — the care card above is yours to keep.
                           </p>
                         )}
 
-                        {/* KAN-68: Diagnose Plant -> which plant? -> save + log cure history */}
                         {msg.kind === "disease" && (
                           <div className="mt-3 pt-3 border-t border-brand-dark/10">
                             {msg.saveState === "saved" ? (
@@ -778,7 +924,6 @@ export default function DrPlant() {
                                   </p>
                                 )}
 
-                                {/* not in the garden yet -> ask to add it */}
                                 {(msg.dupPlants || []).length === 0 && (
                                   msg.addState === "added" ? (
                                     <div className="mt-3">
@@ -846,7 +991,7 @@ export default function DrPlant() {
           )}
         </div>
 
-        {/* Input Bar (Fixed at bottom) */}
+        {/* Input Bar */}
         <div className="p-4 bg-brand-bg/80 backdrop-blur-md border-t border-brand-dark/10">
           <div className="max-w-3xl mx-auto relative">
             <form onSubmit={handleSendText} className="flex items-center gap-2">
