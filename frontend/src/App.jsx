@@ -7,12 +7,11 @@ import Home from './pages/Home';
 import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
-import PlantScan from './pages/PlantScan';
-import Reminders from './pages/Reminders';
+import PlantScan from './pages/PlantScan'; // <-- ADDED THIS
 import Community from './pages/Community';
+import QnA from './pages/QnA';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
-import QnA from './pages/QnA';
 
 import ProtectedRoute from './components/ProtectedRoute'; 
 import AppLayout from './components/AppLayout'; 
@@ -29,19 +28,24 @@ function App() {
         {/* Protected Setup (No Nav Bar) */}
         <Route path="/user-level" element={<ProtectedRoute><UserLevel /></ProtectedRoute>} />
         
-        {/* 🌟 APP ROUTES (Wrapped in AppLayout) */}
+        {/* APP ROUTES (Wrapped in AppLayout) */}
         <Route path="/home" element={<ProtectedRoute><AppLayout><Home /></AppLayout></ProtectedRoute>} />
+        
+        {/* E-Garden Routes */}
         <Route path="/E-Garden" element={<ProtectedRoute><AppLayout><EGarden /></AppLayout></ProtectedRoute>} />
         <Route path="/E-Garden/:plantId" element={<ProtectedRoute><AppLayout><GardenPlantDetails /></AppLayout></ProtectedRoute>} />
-        <Route path="/dr-plant" element={<ProtectedRoute><AppLayout><DrPlant /></AppLayout></ProtectedRoute>} />
+        
+        {/* Dr. Plant Routes */}
+        <Route path="/dr-plant" element={<ProtectedRoute><AppLayout><DrPlant /></AppLayout></ProtectedRoute>} />  
         <Route path="/dr-plant-scan" element={<ProtectedRoute><AppLayout><PlantScan /></AppLayout></ProtectedRoute>} />  
-        <Route path="/reminders" element={<ProtectedRoute><AppLayout><Reminders /></AppLayout></ProtectedRoute>} />
 
-        {/* 🌟 NEW ROUTES */}
+        {/* NEW: Teammate Routes (Community & QnA) */}
         <Route path="/community" element={<ProtectedRoute><AppLayout><Community /></AppLayout></ProtectedRoute>} />
-        <Route path="/profile" element={<ProtectedRoute><AppLayout><Profile /></AppLayout></ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute><AppLayout><Settings /></AppLayout></ProtectedRoute>} />
         <Route path="/qna" element={<ProtectedRoute><AppLayout><QnA /></AppLayout></ProtectedRoute>} />
+
+        {/* Profile & Settings Routes */}
+        <Route path="/profile" element={<ProtectedRoute><AppLayout><Profile /></AppLayout></ProtectedRoute>} />  
+        <Route path="/settings" element={<ProtectedRoute><AppLayout><Settings /></AppLayout></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );

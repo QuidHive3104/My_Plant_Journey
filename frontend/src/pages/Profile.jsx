@@ -11,11 +11,15 @@ export default function Profile() {
   const [updating, setUpdating] = useState(false);
   const [uploading, setUploading] = useState(false);
   
-  // Changed 'level' to 'phoneNumber'
+  // Form State
   const [username, setUsername] = useState('');
   const [phoneNumber, setPhoneNumber] = useState(''); 
   const [email, setEmail] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+
+  // Gamification State
+  const [level, setLevel] = useState('BEGINNER');
+  const [points, setPoints] = useState(0);
 
   const isNewUser = location.state?.isNewUser || false;
 
@@ -26,10 +30,9 @@ export default function Profile() {
       if (user) {
         setEmail(user.email);
         
-        // Fetching 'phone_number' instead of 'level'
         const { data } = await supabase
           .from('users')
-          .select('username, phone_number, avatar_url')
+          .select('username, phone_number, avatar_url, level, points')
           .eq('id', user.id)
           .single();
           
@@ -37,6 +40,8 @@ export default function Profile() {
           setUsername(data.username || '');
           setPhoneNumber(data.phone_number || ''); 
           setAvatarUrl(data.avatar_url || '');
+          setLevel(data.level || 'BEGINNER');
+          setPoints(data.points || 0);
         }
       }
       setLoading(false);
@@ -85,7 +90,6 @@ export default function Profile() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       
-      // Updating 'phone_number'
       const { error } = await supabase
         .from('users')
         .update({ username: username, phone_number: phoneNumber })
@@ -94,8 +98,7 @@ export default function Profile() {
       if (error) throw error;
       
       if (isNewUser) {
-        // If they are new, send them to pick their gardening level
-        navigate('/user-level');
+        navigate('/user-level'); 
       } else {
         navigate('/settings');
       }
@@ -117,6 +120,7 @@ export default function Profile() {
         
         <h1 className="text-3xl font-extrabold text-[#0d3b2e] mb-6 text-center">Profile</h1>
         
+        {/* Profile Picture Upload */}
         <div className="flex flex-col items-center mb-6">
           <label 
             htmlFor="single-file-upload" 
@@ -173,7 +177,6 @@ export default function Profile() {
             />
           </div>
 
-          {/* Changed from Select to Telephone Input */}
           <div className="mb-8">
             <label className="block text-[#0d3b2e] font-bold mb-1">Phone Number</label>
             <input
@@ -183,6 +186,18 @@ export default function Profile() {
               placeholder="e.g., +60 12-345 6789"
               className="w-full p-3 border-2 border-[#0d3b2e] rounded-xl bg-white/50 text-[#0d3b2e] font-medium focus:outline-none placeholder-gray-500"
             />
+          </div>
+
+          {/* Gamification Display */}
+          <div className="mb-8 bg-white/40 p-4 rounded-xl border border-white/60 flex justify-between items-center shadow-sm">
+            <div>
+              <p className="text-sm font-bold text-[#0d3b2e]">Current Level</p>
+              <p className="text-xl font-extrabold text-green-700">{level}</p>
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#0d3b2e]">Total Points</p>
+              <p className="text-xl font-extrabold text-blue-600">{points}</p>
+            </div>
           </div>
 
           <button 

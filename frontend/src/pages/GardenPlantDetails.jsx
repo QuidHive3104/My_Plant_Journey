@@ -1,155 +1,129 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { plants } from '../data/plants';
+import { getLevelFromPoints } from '../utils/levelCalculator';
+import { supabase } from '../lib/supabaseClient';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function GardenPlantDetails() {
   const { plantId } = useParams();
   const navigate = useNavigate();
+  const [isWatering, setIsWatering] = useState(false);
 
   // Look up plant directly from ../data/plants
   const plant = plants.find((p) => String(p.id) === String(plantId));
 
-  // Care reminders state
-  const [reminders, setReminders] = useState([]);
-  const [taskType, setTaskType] = useState('Watering');
-  const [frequency, setFrequency] = useState('Weekly');
-  const [nextDueDate, setNextDueDate] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const fetchReminders = async () => {
-    if (!plantId) return;
+  const handleLogCare = async () => {
+    setIsWatering(true);
     try {
-      const res = await fetch(`${API_BASE}/api/reminders?plant_id=${plantId}`);
-      const json = await res.json();
-      if (json.success) setReminders(json.data || []);
-    } catch {
-      setError('Failed to load care reminders.');
-    }
-  };
-
-  useEffect(() => {
-    fetchReminders();
-  }, [plantId]);
-
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    if (!nextDueDate) return;
-    setLoading(true);
-    setError('');
-    try {
-      const res = await fetch(`${API_BASE}/api/reminders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plant_id: String(plantId),
-          task_type: taskType,
-          frequency,
-          next_due_date: nextDueDate,
-          is_active: true,
-        }),
-      });
-      const json = await res.json();
-      if (!json.success) {
-        setError(json.error || 'Could not create reminder');
-      } else {
-        setNextDueDate('');
-        await fetchReminders();
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        navigate('/login');
+        return;
       }
-    } catch {
-      setError('Network error while saving reminder.');
+
+      const { data: userData } = await supabase
+        .from('users')
+        .select('points')
+        .eq('id', user.id)
+        .single();
+
+      const currentPoints = userData?.points || 0;
+      const newPoints = currentPoints + 1; 
+      const newLevel = getLevelFromPoints(newPoints);
+
+      const { error } = await supabase
+        .from('users')
+        .update({ points: newPoints, level: newLevel })
+        .eq('id', user.id);
+
+      if (error) throw error;
+
+      alert(`💧 Care logged for ${plant.name}!\n+1 Points!\n\nTotal Points: ${newPoints}\nCurrent Level: ${newLevel}`);
+      
+    } catch (error) {
+      alert("Error logging care: " + error.message);
     } finally {
-      setLoading(false);
+      setIsWatering(false);
     }
   };
 
-  const handleToggleActive = async (reminder) => {
-    const res = await fetch(`${API_BASE}/api/reminders/${reminder.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_active: !reminder.is_active }),
-    });
-    const json = await res.json();
-    if (json.success) fetchReminders();
-  };
-
-  const handleDelete = async (id) => {
-    const res = await fetch(`${API_BASE}/api/reminders/${id}`, {
-      method: 'DELETE',
-    });
-    const json = await res.json();
-    if (json.success) fetchReminders();
-  };
+  if (!plant) {
+    return (
+      <div className="p-6 text-center mt-20">
+        <h2 className="text-2xl font-bold text-brand-dark mb-4">Plant not found</h2>
+        <button 
+          onClick={() => navigate('/e-garden')}
+          className="bg-brand-primary text-white px-6 py-2 rounded-xl"
+        >
+          Back to E-Garden
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <button
-        type="button"
-        onClick={() => navigate('/e-garden')}
-        className="text-sm text-emerald-700 hover:underline"
+    <div className="min-h-screen bg-brand-bg pt-6 pb-10 px-4 md:px-8">
+      
+      <button 
+        onClick={() => navigate('/e-garden')} 
+        className="text-brand-text font-bold text-lg mb-4 flex items-center hover:text-brand-primary transition"
       >
         ← Back to E-Garden
       </button>
 
-      {/* 1. PLANT DETAILS SECTION (TOP) */}
-      <div className="rounded-xl border bg-white p-6 shadow-sm">
-        {!plant ? (
-          <p className="text-gray-600">Plant not found.</p>
-        ) : (
-          <div className="flex flex-col md:flex-row gap-6">
-            {plant.image && (
-              <img
-                src={plant.image}
-                alt={plant.name}
-                className="w-full md:w-56 h-56 object-cover rounded-lg border"
-              />
-            )}
-            <div className="space-y-3 flex-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{plant.name}</h2>
-                  {plant.species && (
-                    <p className="text-sm italic text-gray-500">{plant.species}</p>
-                  )}
-                </div>
+      <main className="max-w-4xl mx-auto">
+        <p className="text-sm font-bold text-brand-text/60 uppercase tracking-widest mb-2">Garden plant details</p>
 
-                {plant.health && (
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      plant.health === 'Healthy'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    {plant.health}
-                  </span>
-                )}
-              </div>
+        <header className="mb-8">
+          <h1 className="text-4xl font-bold text-brand-dark font-serif">My E-Garden</h1>
+          <p className="text-brand-text italic mt-2 font-handwritten text-xl">"It thrives on what I leave behind in the dark."</p>
+        </header>
 
-              {Array.isArray(plant.care) && plant.care.length > 0 && (
-                <div className="pt-2">
-                  <h3 className="text-sm font-semibold text-gray-800 mb-2">Care Guide</h3>
-                  <ul className="space-y-1.5 text-sm text-gray-700 list-disc pl-5">
-                    {plant.care.map((item, idx) => {
-                      const [label, ...rest] = item.split(':');
-                      return (
-                        <li key={idx}>
-                          {rest.length > 0 ? (
-                            <>
-                              <strong>{label}:</strong> {rest.join(':').trim()}
-                            </>
-                          ) : (
-                            item
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
+        <section className="glass-card p-6 md:p-8 flex flex-col md:flex-row gap-8 mb-8">
+          <div className="flex flex-col items-center">
+            <img
+              src={plant.image}
+              alt={plant.name}
+              className="w-48 h-48 object-cover rounded-2xl shadow-md mb-4"
+            />
+            <h2 className="text-2xl font-bold text-brand-dark font-serif">{plant.name}</h2>
+          </div>
+
+          <div className="flex-1">
+            <h3 className="text-lg font-bold text-brand-dark mb-1">Species Field:</h3>
+            <p className="text-brand-text mb-6">{plant.species}</p>
+
+            <h3 className="text-lg font-bold text-brand-dark mb-2">Specific Needs:</h3>
+            <ul className="list-disc list-inside text-brand-text space-y-1">
+              {plant.care.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="glass-card p-6 md:p-8">
+          <h2 className="text-2xl font-bold text-center text-brand-dark font-serif mb-6 bg-white/50 rounded-xl py-2">History</h2>
+          
+          <div>
+            <h3 className="text-lg font-bold text-brand-dark mb-2">Logtime:</h3>
+            <ul className="space-y-2 text-brand-text mb-6">
+              <li>Adopted: Not recorded</li>
+              <li>Last Watered: Not recorded</li>
+              <li>Last Fertilized: Not recorded</li>
+              <li className="font-bold text-brand-primary">Health Status: {plant.health}</li>
+            </ul>
+
+            <button 
+              onClick={handleLogCare}
+              disabled={isWatering}
+              className="w-full bg-brand-primary text-white text-lg font-bold py-3 rounded-xl hover:bg-brand-dark transition shadow-md disabled:bg-gray-400"
+            >
+              {isWatering ? 'Logging...' : '💧 Log Watering (+1 Point)'}
+            </button>
           </div>
         )}
       </div>
