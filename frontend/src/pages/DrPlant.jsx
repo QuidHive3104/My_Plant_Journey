@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 
 const API_BASE = "http://localhost:5000";
 
@@ -11,7 +10,6 @@ export default function DrPlant() {
   const [selectedPlantId, setSelectedPlantId] = useState("");
   const [savingMsgIndex, setSavingMsgIndex] = useState(null);
   const [saveFeedback, setSaveFeedback] = useState({});
-  const navigate = useNavigate();
 
   // Fetch user's plants so they can select which plant receives the diagnosis
   useEffect(() => {
@@ -145,7 +143,7 @@ export default function DrPlant() {
 
   return (
     <div className="flex h-[calc(100vh-80px)] bg-brand-bg overflow-hidden">
-      {/* 🟢 LEFT SIDEBAR (Chat History) */}
+      {/* LEFT SIDEBAR (Chat History) */}
       <div
         className={`${
           isSidebarOpen ? "w-64" : "w-0"
@@ -172,7 +170,7 @@ export default function DrPlant() {
         </div>
       </div>
 
-      {/* 🟢 MAIN CHAT AREA */}
+      {/* MAIN CHAT AREA */}
       <div className="flex-1 flex flex-col relative">
         {/* Header with Target Plant Selector */}
         <div className="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-brand-dark/10">
@@ -214,7 +212,7 @@ export default function DrPlant() {
         {/* Chat History / Greeting */}
         <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center">
           {messages.length === 0 ? (
-            // 🌟 EMPTY STATE
+            // EMPTY STATE
             <div className="max-w-3xl w-full mt-10 md:mt-20 flex flex-col items-center">
               <h1 className="text-4xl md:text-5xl font-serif text-brand-dark mb-8 text-center flex items-center gap-3">
                 <span className="text-brand-primary">✺</span> How can I help your garden today?
@@ -254,7 +252,7 @@ export default function DrPlant() {
               </div>
             </div>
           ) : (
-            // 🌟 CHAT BUBBLES
+            // CHAT BUBBLES
             <div className="w-full max-w-3xl space-y-6 pb-20">
               {messages.map((msg, index) => (
                 <div
