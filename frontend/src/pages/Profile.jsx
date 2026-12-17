@@ -22,6 +22,8 @@ export default function Profile() {
   const [points, setPoints] = useState(0);
 
   const isNewUser = location.state?.isNewUser || false;
+  // If brand new user, start directly in Edit Mode; otherwise start in View Mode
+  const [isEditing, setIsEditing] = useState(isNewUser);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -100,7 +102,8 @@ export default function Profile() {
       if (isNewUser) {
         navigate('/user-level'); 
       } else {
-        navigate('/settings');
+        alert("Profile updated successfully!");
+        setIsEditing(false); // Switch back to View Mode after saving
       }
     } catch (error) {
       alert("Error updating profile: " + error.message);
@@ -113,18 +116,20 @@ export default function Profile() {
 
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center"
+      className="min-h-screen flex items-center justify-center p-4 pb-28 bg-cover bg-center"
       style={{ backgroundImage: `url(${myBackground})` }}
     >
       <div className="w-full max-w-md bg-white/30 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white/40">
         
         <h1 className="text-3xl font-extrabold text-[#0d3b2e] mb-6 text-center">Profile</h1>
         
-        {/* Profile Picture Upload */}
+        {/* Profile Picture */}
         <div className="flex flex-col items-center mb-6">
           <label 
             htmlFor="single-file-upload" 
-            className="w-24 h-24 rounded-full bg-white/50 flex items-center justify-center border-2 border-[#0d3b2e] overflow-hidden cursor-pointer hover:opacity-80 transition-opacity relative group"
+            className={`w-24 h-24 rounded-full bg-white/50 flex items-center justify-center border-2 border-[#0d3b2e] overflow-hidden relative group ${
+              isEditing ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''
+            }`}
           >
             {avatarUrl ? (
               <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
@@ -132,82 +137,142 @@ export default function Profile() {
               <span className="text-5xl">👤</span>
             )}
             
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
-              <span className="text-white text-xs font-bold">Edit</span>
-            </div>
+            {/* Show hover overlay only in Edit Mode */}
+            {isEditing && (
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                <span className="text-white text-xs font-bold">Edit</span>
+              </div>
+            )}
           </label>
 
-          <div 
-            className="mt-2 bg-[#0d3b2e] text-white p-1.5 rounded-full shadow-md text-sm cursor-pointer" 
-            onClick={() => document.getElementById('single-file-upload').click()}
-          >
-            📷
-          </div>
-          
-          <input 
-            type="file" 
-            id="single-file-upload" 
-            accept="image/*"
-            onChange={handleImageUpload}
-            disabled={uploading}
-            className="hidden" 
-          />
-          {uploading && <p className="text-sm text-[#0d3b2e] mt-2 animate-pulse">Uploading...</p>}
+          {/* Camera button only in Edit Mode */}
+          {isEditing && (
+            <>
+              <div 
+                className="mt-2 bg-[#0d3b2e] text-white p-1.5 rounded-full shadow-md text-sm cursor-pointer" 
+                onClick={() => document.getElementById('single-file-upload').click()}
+              >
+                📷
+              </div>
+              <input 
+                type="file" 
+                id="single-file-upload" 
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={uploading}
+                className="hidden" 
+              />
+              {uploading && <p className="text-sm text-[#0d3b2e] mt-2 animate-pulse">Uploading...</p>}
+            </>
+          )}
         </div>
 
-        <form onSubmit={handleSave}>
-          <div className="mb-4">
-            <label className="block text-[#0d3b2e] font-bold mb-1">Username</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full p-3 border-2 border-[#0d3b2e] rounded-xl bg-white/50 text-[#0d3b2e] font-medium focus:outline-none"
-              required
-            />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-[#0d3b2e] font-bold mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              disabled
-              className="w-full p-3 border-2 border-[#0d3b2e]/50 rounded-xl bg-white/20 text-gray-500 font-medium cursor-not-allowed"
-            />
-          </div>
-
-          <div className="mb-8">
-            <label className="block text-[#0d3b2e] font-bold mb-1">Phone Number</label>
-            <input
-              type="tel"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="e.g., +60 12-345 6789"
-              className="w-full p-3 border-2 border-[#0d3b2e] rounded-xl bg-white/50 text-[#0d3b2e] font-medium focus:outline-none placeholder-gray-500"
-            />
-          </div>
-
-          {/* Gamification Display */}
-          <div className="mb-8 bg-white/40 p-4 rounded-xl border border-white/60 flex justify-between items-center shadow-sm">
-            <div>
-              <p className="text-sm font-bold text-[#0d3b2e]">Current Level</p>
-              <p className="text-xl font-extrabold text-green-700">{level}</p>
+        {/* ================= VIEW MODE ================= */}
+        {!isEditing ? (
+          <div className="space-y-4">
+            <div className="bg-white/40 p-4 rounded-xl border border-white/60">
+              <p className="text-xs font-bold text-[#0d3b2e]/70 uppercase">Username</p>
+              <p className="text-lg font-bold text-[#0d3b2e]">{username || 'Not set'}</p>
             </div>
-            <div>
-              <p className="text-sm font-bold text-[#0d3b2e]">Total Points</p>
-              <p className="text-xl font-extrabold text-blue-600">{points}</p>
-            </div>
-          </div>
 
-          <button 
-            type="submit" 
-            disabled={updating || uploading}
-            className="w-full bg-[#3b82f6] text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition shadow-md disabled:bg-gray-400"
-          >
-            {updating ? 'Saving...' : 'Save'}
-          </button>
-        </form>
+            <div className="bg-white/40 p-4 rounded-xl border border-white/60">
+              <p className="text-xs font-bold text-[#0d3b2e]/70 uppercase">Email</p>
+              <p className="text-lg font-medium text-[#0d3b2e]">{email}</p>
+            </div>
+
+            <div className="bg-white/40 p-4 rounded-xl border border-white/60">
+              <p className="text-xs font-bold text-[#0d3b2e]/70 uppercase">Phone Number</p>
+              <p className="text-lg font-medium text-[#0d3b2e]">{phoneNumber || 'Not set'}</p>
+            </div>
+
+            {/* Gamification Display */}
+            <div className="bg-white/40 p-4 rounded-xl border border-white/60 flex justify-between items-center shadow-sm">
+              <div>
+                <p className="text-sm font-bold text-[#0d3b2e]">Current Level</p>
+                <p className="text-xl font-extrabold text-green-700">{level}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0d3b2e]">Total Points</p>
+                <p className="text-xl font-extrabold text-blue-600">{points}</p>
+              </div>
+            </div>
+
+            {/* Edit Button */}
+            <button 
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="w-full mt-4 bg-[#3b82f6] text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition shadow-md"
+            >
+               Edit Profile
+            </button>
+          </div>
+        ) : (
+          /* ================= EDIT MODE ================= */
+          <form onSubmit={handleSave}>
+            <div className="mb-4">
+              <label className="block text-[#0d3b2e] font-bold mb-1">Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full p-3 border-2 border-[#0d3b2e] rounded-xl bg-white/50 text-[#0d3b2e] font-medium focus:outline-none"
+                required
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-[#0d3b2e] font-bold mb-1">Email</label>
+              <input
+                type="email"
+                value={email}
+                disabled
+                className="w-full p-3 border-2 border-[#0d3b2e]/50 rounded-xl bg-white/20 text-gray-500 font-medium cursor-not-allowed"
+              />
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-[#0d3b2e] font-bold mb-1">Phone Number</label>
+              <input
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                placeholder="e.g., +60 12-345 6789"
+                className="w-full p-3 border-2 border-[#0d3b2e] rounded-xl bg-white/50 text-[#0d3b2e] font-medium focus:outline-none placeholder-gray-500"
+              />
+            </div>
+
+            {/* Gamification Display */}
+            <div className="mb-6 bg-white/40 p-4 rounded-xl border border-white/60 flex justify-between items-center shadow-sm">
+              <div>
+                <p className="text-sm font-bold text-[#0d3b2e]">Current Level</p>
+                <p className="text-xl font-extrabold text-green-700">{level}</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0d3b2e]">Total Points</p>
+                <p className="text-xl font-extrabold text-blue-600">{points}</p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              {!isNewUser && (
+                <button 
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="w-1/3 bg-white/60 text-[#0d3b2e] font-bold py-3 rounded-xl hover:bg-white/80 transition shadow-sm"
+                >
+                  Cancel
+                </button>
+              )}
+              <button 
+                type="submit" 
+                disabled={updating || uploading}
+                className={`${isNewUser ? 'w-full' : 'w-2/3'} bg-[#3b82f6] text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition shadow-md disabled:bg-gray-400`}
+              >
+                {updating ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </form>
+        )}
 
       </div>
     </div>
