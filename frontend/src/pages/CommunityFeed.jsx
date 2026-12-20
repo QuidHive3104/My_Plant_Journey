@@ -1,10 +1,13 @@
 
+import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import leafImage from '../assets/leaf_like.png';
 import './CommunityFeed.css';
 
 function CommunityFeed() {
+  const navigate = useNavigate();
+
   const [posts, setPosts] = useState([]);
   const [comments, setComments] = useState({});
   const [commentInputs, setCommentInputs] = useState({});
@@ -21,9 +24,16 @@ function CommunityFeed() {
   // User profile information
   const [userProfiles, setUserProfiles] = useState({});
   const [currentUserId, setCurrentUserId] = useState(null);
+
+  // Delete comment menu
   const [deletingCommentId, setDeletingCommentId] = useState(null);
   const [openCommentMenuId, setOpenCommentMenuId] = useState(null);
   const commentMenuRef = useRef(null);
+
+  // Delete post menu
+  const [deletingPostId, setDeletingPostId] = useState(null);
+  const [openPostMenuId, setOpenPostMenuId] = useState(null);
+  const postMenuRef = useRef(null);
 
   // Leaf animation states
   const [showLeaf, setShowLeaf] = useState(false);
@@ -39,16 +49,25 @@ function CommunityFeed() {
     };
   }, []);
 
-  // Close the comment menu when the user clicks somewhere outside it.
+  // Close comment and post menus when clicking outside
   useEffect(() => {
-    if (!openCommentMenuId) return;
+    if (!openCommentMenuId && !openPostMenuId) return;
 
     function handleOutsideClick(event) {
       if (
+        openCommentMenuId &&
         commentMenuRef.current &&
         !commentMenuRef.current.contains(event.target)
       ) {
         setOpenCommentMenuId(null);
+      }
+
+      if (
+        openPostMenuId &&
+        postMenuRef.current &&
+        !postMenuRef.current.contains(event.target)
+      ) {
+        setOpenPostMenuId(null);
       }
     }
 
@@ -57,7 +76,7 @@ function CommunityFeed() {
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
-  }, [openCommentMenuId]);
+  }, [openCommentMenuId, openPostMenuId]);
 
   // Show leaf animation
   function triggerLeafAnimation() {
@@ -98,7 +117,6 @@ function CommunityFeed() {
         if (commentError) throw commentError;
 
         const commentsList = commentData || [];
-
         const groupedComments = {};
 
         commentsList.forEach((comment) => {
@@ -112,7 +130,6 @@ function CommunityFeed() {
         setComments(groupedComments);
 
         // Fetch usernames and profile pictures
-        // Only select safe profile columns, never password.
         const userIds = [
           ...new Set([
             ...postsList.map((post) => post.user_id),
@@ -242,7 +259,6 @@ function CommunityFeed() {
           [postId]: (previous[postId] || 0) + 1
         }));
 
-        // Show leaf after successful Like
         triggerLeafAnimation();
       }
 
@@ -324,7 +340,10 @@ function CommunityFeed() {
   async function handleDeleteComment(commentId, postId) {
     if (deletingCommentId) return;
 
-    const confirmed = window.confirm('Are you sure you want to delete this comment?');
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this comment?'
+    );
+
     if (!confirmed) return;
 
     setDeletingCommentId(commentId);
@@ -346,19 +365,82 @@ function CommunityFeed() {
 
       if (error) throw error;
 
-      // Remove the deleted comment from the page immediately.
       setComments((previous) => ({
         ...previous,
         [postId]: (previous[postId] || []).filter(
           (comment) => comment.id !== commentId
         )
       }));
+
       setOpenCommentMenuId(null);
+
     } catch (error) {
       console.error('Error deleting comment:', error);
       alert(error.message || 'Unable to delete comment.');
     } finally {
       setDeletingCommentId(null);
+    }
+  }
+
+  // Delete a post (only its author can delete it)
+  async function handleDeletePost(postId) {
+    if (deletingPostId) return;
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this post?'
+    );
+
+    if (!confirmed) return;
+
+    setDeletingPostId(postId);
+
+    try {
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error('Please log in first.');
+
+      // Delete only the current user's post
+      const { error } = await supabase
+        .from('community_posts')
+        .delete()
+        .eq('id', postId)
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      // Remove the post from the screen
+      setPosts((previous) =>
+        previous.filter((post) => post.id !== postId)
+      );
+
+      // Remove its likes and comments from local state
+      setLikes((previous) => {
+        const updated = { ...previous };
+        delete updated[postId];
+        return updated;
+      });
+
+      setUserLikes((previous) =>
+        previous.filter((id) => id !== postId)
+      );
+
+      setComments((previous) => {
+        const updated = { ...previous };
+        delete updated[postId];
+        return updated;
+      });
+
+      setOpenPostMenuId(null);
+
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      alert(error.message || 'Unable to delete post.');
+    } finally {
+      setDeletingPostId(null);
     }
   }
 
@@ -382,9 +464,28 @@ function CommunityFeed() {
           Community Forum 🌱
         </h1>
 
-        <p className="mb-6 text-gray-600">
+        <p className="mb-4 text-gray-600">
           Share your gardening journey with the community!
         </p>
+
+        {/* Create Post Button */}
+        <button
+          type="button"
+          onClick={() => navigate('/create-post')}
+          className="mb-6 flex w-full items-center justify-between rounded-xl bg-green-700 px-5 py-4 text-left text-white shadow-sm transition hover:bg-green-800"
+        >
+          <div>
+            <span className="block text-lg font-semibold">
+              ＋ Create a Post
+            </span>
+
+            <span className="mt-1 block text-sm text-green-100">
+              Share your gardening experience with the community!
+            </span>
+          </div>
+
+          <span className="text-2xl">🌱</span>
+        </button>
 
         {loading && <p>Loading posts...</p>}
 
@@ -402,32 +503,77 @@ function CommunityFeed() {
               key={post.id}
               className="rounded-xl bg-white p-5 shadow-sm"
             >
-              {/* Post author */}
-              <div className="mb-3 flex items-center gap-3">
-                {userProfiles[post.user_id]?.avatar_url ? (
-                  <img
-                    src={userProfiles[post.user_id].avatar_url}
-                    alt="User avatar"
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
-                    <span className="font-semibold">
-                      {(userProfiles[post.user_id]?.username || '?')
-                        .charAt(0)
-                        .toUpperCase()}
-                    </span>
+              {/* Post author and options */}
+              <div className="mb-3 flex items-center justify-between">
+
+                <div className="flex items-center gap-3">
+                  {userProfiles[post.user_id]?.avatar_url ? (
+                    <img
+                      src={userProfiles[post.user_id].avatar_url}
+                      alt="User avatar"
+                      className="h-10 w-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+                      <span className="font-semibold">
+                        {(userProfiles[post.user_id]?.username || '?')
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="font-semibold text-green-800">
+                      {userProfiles[post.user_id]?.username || 'Unknown user'}
+                    </p>
+
+                    <p className="text-xs text-gray-400">
+                      {new Date(post.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Three-dot Delete Post Menu */}
+                {post.user_id === currentUserId && (
+                  <div
+                    className="relative"
+                    ref={
+                      openPostMenuId === post.id
+                        ? postMenuRef
+                        : null
+                    }
+                  >
+                    <button
+                      type="button"
+                      aria-label="Post options"
+                      aria-expanded={openPostMenuId === post.id}
+                      onClick={() =>
+                        setOpenPostMenuId((currentId) =>
+                          currentId === post.id ? null : post.id
+                        )
+                      }
+                      className="rounded-full px-2 py-1 text-xl leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
+                    >
+                      ⋮
+                    </button>
+
+                    {openPostMenuId === post.id && (
+                      <div className="absolute right-0 top-full z-30 mt-1 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePost(post.id)}
+                          disabled={deletingPostId === post.id}
+                          className="w-full rounded-lg px-4 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                        >
+                          {deletingPostId === post.id
+                            ? 'Deleting...'
+                            : 'Delete'}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
-
-                <div>
-                  <p className="font-semibold text-green-800">
-                    {userProfiles[post.user_id]?.username || 'Unknown user'}
-                  </p>
-                  <p className="text-xs text-gray-400">
-                    {new Date(post.created_at).toLocaleString()}
-                  </p>
-                </div>
               </div>
 
               <p className="mb-3 whitespace-pre-wrap text-gray-800">
@@ -511,8 +657,16 @@ function CommunityFeed() {
                           {new Date(comment.created_at).toLocaleString()}
                         </p>
 
+                        {/* Three-dot Delete Comment Menu */}
                         {comment.user_id === currentUserId && (
-                          <div className="relative" ref={openCommentMenuId === comment.id ? commentMenuRef : null}>
+                          <div
+                            className="relative"
+                            ref={
+                              openCommentMenuId === comment.id
+                                ? commentMenuRef
+                                : null
+                            }
+                          >
                             <button
                               type="button"
                               aria-label="Comment options"
@@ -531,11 +685,15 @@ function CommunityFeed() {
                               <div className="absolute right-0 top-full z-20 mt-1 w-28 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteComment(comment.id, post.id)}
+                                  onClick={() =>
+                                    handleDeleteComment(comment.id, post.id)
+                                  }
                                   disabled={deletingCommentId === comment.id}
                                   className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
                                 >
-                                  {deletingCommentId === comment.id ? 'Deleting...' : 'Delete'}
+                                  {deletingCommentId === comment.id
+                                    ? 'Deleting...'
+                                    : 'Delete'}
                                 </button>
                               </div>
                             )}
