@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import myBackground from '../assets/bg1.png'; 
+import myBackground from '../assets/bg1.png';
 
 export default function SignUp() {
   const [name, setName] = useState('');
@@ -11,42 +11,43 @@ export default function SignUp() {
   const navigate = useNavigate();
 
   const handleSignUp = async (e) => {
-  e.preventDefault();
-  
-  if (password !== confirmPassword) {
-    alert("Passwords do not match!");
-    return;
-  }
+    e.preventDefault();
 
-  // Call Supabase to create the user
-  const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      data: {
-        full_name: name, // Saves the name to the user's profile
-      }
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
     }
-  });
 
-  if (error) {
-    alert("Error signing up: " + error.message);
-  } else {
-    alert("Account created successfully! Please log in.");
-    navigate('/login');
-  }
-};
+    // Call Supabase to create the user
+    const { error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name, // Saves the name to the user's metadata
+        }
+      }
+    });
+
+    if (error) {
+      alert("Error signing up: " + error.message);
+    } else {
+      // Send them straight to the Profile page
+      // Pass "isNewUser: true" so the Profile page knows to send them to Level Selection after
+      navigate('/profile', { state: { isNewUser: true } });
+    }
+  };
 
   return (
-    <div 
+    <div
       className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center"
-      style={{ backgroundImage: `url(${myBackground})` }} 
+      style={{ backgroundImage: `url(${myBackground})` }}
     >
       {/* The Glassmorphism Card */}
       <div className="w-full max-w-sm bg-white/30 backdrop-blur-md rounded-2xl p-8 shadow-2xl border border-white/40">
-        
+
         <h2 className="text-4xl font-extrabold text-[#0d3b2e] mb-6">Sign Up</h2>
-        
+
         <form onSubmit={handleSignUp}>
           {/* Name Field */}
           <div className="mb-4">
@@ -100,8 +101,8 @@ export default function SignUp() {
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="w-full bg-[#22c55e] text-black text-lg font-bold py-3 rounded-lg hover:bg-green-500 transition-colors shadow-md"
           >
             Sign Up

@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import myBackground from '../assets/bg1.png'; 
+import myBackground from '../assets/bg1.png';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -11,8 +11,8 @@ export default function Login() {
   // Standard Email/Password Login
   const handleLogin = async (e) => {
     e.preventDefault();
-    
-    const { data, error } = await supabase.auth.signInWithPassword({
+
+    const { error } = await supabase.auth.signInWithPassword({
       email: email,
       password: password,
     });
@@ -20,7 +20,7 @@ export default function Login() {
     if (error) {
       alert("Login failed: " + error.message);
     } else {
-      navigate('/user-level'); 
+      navigate('/user-level');
     }
   };
 
@@ -30,10 +30,10 @@ export default function Login() {
       provider: 'google',
       options: {
         // This tells Google where to send the user after they log in
-        redirectTo: window.location.origin + '/user-level', 
+        redirectTo: window.location.origin + '/user-level',
       },
     });
-    
+
     if (error) {
       alert('Error logging in with Google: ' + error.message);
     }
@@ -41,15 +41,15 @@ export default function Login() {
   // ----------------------------------
 
   return (
-    <div 
+    <div
       className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center"
-      style={{ backgroundImage: `url(${myBackground})` }} 
+      style={{ backgroundImage: `url(${myBackground})` }}
     >
       {/* The Glassmorphism Card */}
       <div className="w-full max-w-sm bg-white/30 backdrop-blur-md rounded-2xl p-8 shadow-2xl border border-white/40">
-        
+
         <h2 className="text-4xl font-extrabold text-[#0d3b2e] mb-8">Sign In</h2>
-        
+
         <form onSubmit={handleLogin}>
           <div className="mb-5">
             <label className="block text-[#0d3b2e] font-bold mb-2">Enter email</label>
@@ -73,8 +73,8 @@ export default function Login() {
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="w-full bg-[#22c55e] text-black text-lg font-bold py-3 rounded-lg hover:bg-green-500 transition-colors shadow-md"
           >
             Sign In
@@ -91,11 +91,11 @@ export default function Login() {
         {/* Google Sign In */}
         <div className="text-center">
           <p className="text-[#0d3b2e] font-bold mb-3">Sign up with</p>
-          
+
           {/* UPDATED: Added onClick={handleGoogleLogin} to this button */}
-          <button 
+          <button
             onClick={handleGoogleLogin}
-            type="button" 
+            type="button"
             className="bg-white p-2 rounded-lg shadow-md hover:bg-gray-100 transition-colors"
           >
             {/* Google Icon SVG */}

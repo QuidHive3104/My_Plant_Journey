@@ -1,4 +1,3 @@
-
 import bonsai from '../assets/plants/bonsai.jpg';
 import chili from '../assets/plants/chili.jpg';
 import peaceLily from '../assets/plants/peacelily.jpg';
