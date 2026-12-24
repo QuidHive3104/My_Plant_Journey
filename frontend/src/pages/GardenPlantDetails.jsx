@@ -8,7 +8,10 @@ import speciesMap from '../data/species_to_care.json';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function normalizeSpecies(s) {
-  return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').trim();
+  return String(s || '')
+    .toLowerCase()
+    .replace(/\(.*?\)/g, '')
+    .trim();
 }
 
 function findCare(speciesLabel) {
@@ -19,6 +22,10 @@ function findCare(speciesLabel) {
   );
   const careKey = key ? speciesMap.map[key] : null;
   return careKey ? careLookup.species[careKey] : null;
+}
+
+function getLogDate(log) {
+  return log?.timestamp || log?.created_at || null;
 }
 
 export default function GardenPlantDetails() {
@@ -39,7 +46,9 @@ export default function GardenPlantDetails() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/care-logs?plant_id=${encodeURIComponent(plantId)}`);
+        const res = await fetch(
+          `${API_BASE}/api/care-logs?plant_id=${encodeURIComponent(plantId)}`
+        );
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) setLogs(json.data);
       } catch (err) {
@@ -48,7 +57,7 @@ export default function GardenPlantDetails() {
     })();
   }, [plantId]);
 
-  // If not one of the static demo plants, look it up in the database
+  // If not a static demo plant, look it up in the database
   useEffect(() => {
     if (staticPlant) return;
     (async () => {
@@ -56,7 +65,9 @@ export default function GardenPlantDetails() {
         const res = await fetch(`${API_BASE}/api/plants`);
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
-          setDbPlant(json.data.find((p) => String(p.id) === String(plantId)) || null);
+          setDbPlant(
+            json.data.find((p) => String(p.id) === String(plantId)) || null
+          );
         }
       } catch (err) {
         console.error('Failed to load plant from database:', err);
@@ -80,8 +91,12 @@ export default function GardenPlantDetails() {
       ];
     } else {
       dbCare = [
-        ...(dbPlant.watering_frequency ? [`Watering: ${dbPlant.watering_frequency}.`] : []),
-        ...(dbPlant.diagnosis_result ? [`Last diagnosis: ${dbPlant.diagnosis_result}`] : []),
+        ...(dbPlant.watering_frequency
+          ? [`Watering: ${dbPlant.watering_frequency}.`]
+          : []),
+        ...(dbPlant.diagnosis_result
+          ? [`Last diagnosis: ${dbPlant.diagnosis_result}`]
+          : []),
       ];
     }
   }
@@ -98,6 +113,31 @@ export default function GardenPlantDetails() {
         care: dbCare,
       }
     : null;
+
+  // Build history summary from logs + plant created date
+  const validLogs = logs.filter((l) => getLogDate(l));
+  const sortedLogsDesc = [...validLogs].sort(
+    (a, b) => new Date(getLogDate(b)) - new Date(getLogDate(a))
+  );
+  const sortedLogsAsc = [...validLogs].sort(
+    (a, b) => new Date(getLogDate(a)) - new Date(getLogDate(b))
+  );
+
+  const lastWater = sortedLogsDesc.find((l) =>
+    String(l.action || '').toLowerCase().includes('water')
+  );
+  const lastFert = sortedLogsDesc.find((l) =>
+    String(l.action || '').toLowerCase().includes('fertil')
+  );
+  const earliestLog = sortedLogsAsc[0] || null;
+
+  const adoptedAt =
+    dbPlant?.created_at ||
+    dbPlant?.adopted_at ||
+    dbPlant?.added_at ||
+    dbPlant?.inserted_at ||
+    dbPlant?.diagnosed_at ||
+    (earliestLog ? getLogDate(earliestLog) : null);
 
   // Remove a plant added from Dr. Plant (database rows only)
   const handleDelete = async () => {
@@ -119,7 +159,10 @@ export default function GardenPlantDetails() {
       showToast('Plant removed from garden', 'success');
       navigate('/E-Garden');
     } catch (err) {
-      showToast('Could not remove this plant: ' + (err.message || err), 'error');
+      showToast(
+        'Could not remove this plant: ' + (err.message || err),
+        'error'
+      );
     } finally {
       setDeleting(false);
     }
@@ -127,14 +170,18 @@ export default function GardenPlantDetails() {
 
   if (loading) {
     return (
-      <div className="p-6 text-center mt-20 text-brand-text">Loading plant…</div>
+      <div className="p-6 text-center mt-20 text-brand-text">
+        Loading plant…
+      </div>
     );
   }
 
   if (!plant) {
     return (
       <div className="p-6 text-center mt-20">
-        <h2 className="text-2xl font-bold text-brand-dark mb-4">Plant not found</h2>
+        <h2 className="text-2xl font-bold text-brand-dark mb-4">
+          Plant not found
+        </h2>
         <button
           onClick={() => navigate('/E-Garden')}
           className="bg-brand-primary text-white px-6 py-2 rounded-xl"
@@ -160,7 +207,9 @@ export default function GardenPlantDetails() {
         </p>
 
         <header className="mb-8">
-          <h1 className="text-4xl font-bold text-brand-dark font-serif">My E-Garden</h1>
+          <h1 className="text-4xl font-bold text-brand-dark font-serif">
+            My E-Garden
+          </h1>
           <p className="text-brand-text italic mt-2 font-handwritten text-xl">
             "It thrives on what I leave behind in the dark."
           </p>
@@ -179,18 +228,25 @@ export default function GardenPlantDetails() {
                 🪴
               </div>
             )}
-            <h2 className="text-2xl font-bold text-brand-dark font-serif">{plant.name}</h2>
+            <h2 className="text-2xl font-bold text-brand-dark font-serif">
+              {plant.name}
+            </h2>
           </div>
 
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-brand-dark mb-1">Species Field:</h3>
+            <h3 className="text-lg font-bold text-brand-dark mb-1">
+              Species Field:
+            </h3>
             <p className="text-brand-text mb-6">{plant.species}</p>
 
-            <h3 className="text-lg font-bold text-brand-dark mb-2">Specific Needs:</h3>
+            <h3 className="text-lg font-bold text-brand-dark mb-2">
+              Specific Needs:
+            </h3>
             <ul className="list-disc list-inside text-brand-text space-y-1">
-              {plant.care && plant.care.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
+              {plant.care &&
+                plant.care.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
             </ul>
           </div>
         </section>
@@ -203,31 +259,50 @@ export default function GardenPlantDetails() {
           <div>
             <h3 className="text-lg font-bold text-brand-dark mb-2">Logtime:</h3>
             <ul className="space-y-2 text-brand-text mb-6">
-              {logs.length === 0 ? (
-                <>
-                  <li>Adopted: Not recorded</li>
-                  <li>Last Watered: Not recorded</li>
-                  <li>Last Fertilized: Not recorded</li>
-                </>
-              ) : (
-                logs.map((log) => (
-                  <li key={log.id}>
-                    <span className="font-semibold">{log.action}</span>
-                    <span className="text-brand-text/60">
-                      {" "}· {new Date(log.timestamp).toLocaleString()}
-                    </span>
-                    {log.notes && (
-                      <div className="text-sm text-brand-text/70">{log.notes}</div>
-                    )}
-                  </li>
-                ))
-              )}
+              <li>
+                Adopted:{" "}
+                {adoptedAt ? new Date(adoptedAt).toLocaleString() : "Not recorded"}
+              </li>
+              <li>
+                Last Watered:{" "}
+                {lastWater
+                  ? new Date(getLogDate(lastWater)).toLocaleString()
+                  : "Not recorded"}
+              </li>
+              <li>
+                Last Fertilized:{" "}
+                {lastFert
+                  ? new Date(getLogDate(lastFert)).toLocaleString()
+                  : "Not recorded"}
+              </li>
               <li className="font-bold text-brand-primary">
-                Health Status: {plant.health || 'Healthy'}
+                Health Status: {plant.health || "Healthy"}
               </li>
             </ul>
 
-            {/* Watering feature removed — care logging is handled in the Care Log page */}
+            {sortedLogsDesc.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-lg font-bold text-brand-dark mb-2">
+                  Care Log History
+                </h3>
+                <ul className="space-y-2 text-brand-text">
+                  {sortedLogsDesc.map((log) => (
+                    <li key={log.id}>
+                      <span className="font-semibold">{log.action}</span>
+                      <span className="text-brand-text/60">
+                        {" "}
+                        · {new Date(getLogDate(log)).toLocaleString()}
+                      </span>
+                      {log.notes && (
+                        <div className="text-sm text-brand-text/70">
+                          {log.notes}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {dbPlant && (
               <button
@@ -235,7 +310,7 @@ export default function GardenPlantDetails() {
                 disabled={deleting}
                 className="w-full mt-3 border border-red-300 text-red-600 font-bold py-2.5 rounded-xl hover:bg-red-50 transition disabled:opacity-50"
               >
-                {deleting ? 'Removing...' : '🗑 Remove from garden'}
+                {deleting ? "Removing..." : "🗑 Remove from garden"}
               </button>
             )}
           </div>
