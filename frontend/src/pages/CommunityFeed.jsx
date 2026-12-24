@@ -5,6 +5,31 @@ import { useToast } from '../components/Toast';
 import leafImage from '../assets/leaf_like.png';
 import './CommunityFeed.css';
 
+function LevelBadge({ level }) {
+  if (!level) return null;
+
+  const normalized = String(level).toUpperCase();
+
+  let styles = 'bg-green-100 text-green-800 border-green-300';
+  let label = '🌱 Beginner';
+
+  if (normalized === 'MODERATE') {
+    styles = 'bg-amber-100 text-amber-800 border-amber-300';
+    label = '🌿 Moderate';
+  } else if (normalized === 'PRO') {
+    styles = 'bg-purple-100 text-purple-800 border-purple-300';
+    label = '🏆 Pro';
+  }
+
+  return (
+    <span
+      className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full border ${styles}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 function CommunityFeed() {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -130,7 +155,7 @@ function CommunityFeed() {
 
         setComments(groupedComments);
 
-        // Fetch usernames and profile pictures
+        // Fetch usernames, avatars and gardening levels
         const userIds = [
           ...new Set([
             ...postsList.map((post) => post.user_id),
@@ -141,7 +166,7 @@ function CommunityFeed() {
         if (userIds.length > 0) {
           const { data: userData, error: userError } = await supabase
             .from('users')
-            .select('id, username, avatar_url')
+            .select('id, username, avatar_url, level')
             .in('id', userIds);
 
           if (userError) {
@@ -405,7 +430,6 @@ function CommunityFeed() {
       if (userError) throw userError;
       if (!user) throw new Error('Please log in first.');
 
-      // Delete only the current user's post
       const { error } = await supabase
         .from('community_posts')
         .delete()
@@ -414,12 +438,10 @@ function CommunityFeed() {
 
       if (error) throw error;
 
-      // Remove the post from the screen
       setPosts((previous) =>
         previous.filter((post) => post.id !== postId)
       );
 
-      // Remove its likes and comments from local state
       setLikes((previous) => {
         const updated = { ...previous };
         delete updated[postId];
@@ -527,9 +549,12 @@ function CommunityFeed() {
                   )}
 
                   <div>
-                    <p className="font-semibold text-green-800">
-                      {userProfiles[post.user_id]?.username || 'Unknown user'}
-                    </p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-semibold text-green-800">
+                        {userProfiles[post.user_id]?.username || 'Unknown user'}
+                      </p>
+                      <LevelBadge level={userProfiles[post.user_id]?.level} />
+                    </div>
 
                     <p className="text-xs text-gray-400">
                       {new Date(post.created_at).toLocaleString()}
@@ -646,9 +671,12 @@ function CommunityFeed() {
                           </div>
                         )}
 
-                        <p className="text-sm font-semibold text-green-800">
-                          {userProfiles[comment.user_id]?.username || 'Unknown user'}
-                        </p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-semibold text-green-800">
+                            {userProfiles[comment.user_id]?.username || 'Unknown user'}
+                          </p>
+                          <LevelBadge level={userProfiles[comment.user_id]?.level} />
+                        </div>
                       </div>
 
                       <p className="whitespace-pre-wrap text-gray-700">
