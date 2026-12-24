@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
+import { useToast } from '../components/Toast';
 import myBackground from '../assets/bg1.png';
 
 export default function Profile() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { showToast } = useToast();
   
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -75,10 +77,10 @@ export default function Profile() {
       await supabase.from('users').update({ avatar_url: publicUrl }).eq('id', user.id);
 
       setAvatarUrl(publicUrl);
-      alert('Profile picture updated!');
+      showToast('Profile picture updated!', 'success');
 
     } catch (error) {
-      alert(error.message);
+      showToast(error.message, 'error');
     } finally {
       setUploading(false);
     }
@@ -100,10 +102,11 @@ export default function Profile() {
       if (isNewUser) {
         navigate('/user-level'); 
       } else {
+        showToast('Profile updated successfully!', 'success');
         navigate('/settings');
       }
     } catch (error) {
-      alert("Error updating profile: " + error.message);
+      showToast("Error updating profile: " + error.message, 'error');
     } finally {
       setUpdating(false);
     }

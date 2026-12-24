@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
@@ -26,8 +27,8 @@ export default function DrPlant() {
   const [messages, setMessages] = useState([]);
   const [chatHistory, setChatHistory] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
-  const [editingChatId, setEditingChatId] = useState(null); // 🌟 rename state
-  const [editingTitle, setEditingTitle] = useState("");     // 🌟 rename input
+  const [editingChatId, setEditingChatId] = useState(null);
+  const [editingTitle, setEditingTitle] = useState("");
   const [input, setInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [plants, setPlants] = useState([]);
@@ -420,7 +421,6 @@ export default function DrPlant() {
     setInput("");
   };
 
-  // 🌟 RENAME CHAT
   const startRenameChat = (chat, e) => {
     e.stopPropagation();
     setEditingChatId(chat.id);
@@ -444,7 +444,6 @@ export default function DrPlant() {
     setEditingTitle("");
   };
 
-  // 🌟 DELETE CHAT
   const deleteChat = (id, e) => {
     e.stopPropagation();
     setChatHistory((prev) => {
@@ -599,7 +598,7 @@ export default function DrPlant() {
         onChange={(e) => handleImageChange(e, retryModeRef.current)}
       />
 
-      {/* 🟢 LEFT SIDEBAR (Chat History) */}
+      {/* LEFT SIDEBAR (Chat History) */}
       <div
         className={`${
           isSidebarOpen ? "w-64" : "w-0"
@@ -667,7 +666,7 @@ export default function DrPlant() {
         </div>
       </div>
 
-      {/* 🟢 MAIN CHAT AREA */}
+      {/* MAIN CHAT AREA */}
       <div className="flex-1 flex flex-col relative">
         <div className="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-brand-dark/10">
           <button

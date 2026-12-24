@@ -1,12 +1,14 @@
 import { supabase } from '../lib/supabaseClient';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useToast } from '../components/Toast';
 import myBackground from '../assets/bg1.png';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   // Standard Email/Password Login
   const handleLogin = async (e) => {
@@ -18,36 +20,33 @@ export default function Login() {
     });
 
     if (error) {
-      alert("Login failed: " + error.message);
+      showToast("Login failed: " + error.message, "error");
     } else {
+      showToast("Welcome back!", "success");
       navigate('/user-level');
     }
   };
 
-  // --- NEW: GOOGLE LOGIN FUNCTION ---
+  // Google Login Function
   const handleGoogleLogin = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        // This tells Google where to send the user after they log in
         redirectTo: window.location.origin + '/user-level',
       },
     });
 
     if (error) {
-      alert('Error logging in with Google: ' + error.message);
+      showToast('Error logging in with Google: ' + error.message, 'error');
     }
   };
-  // ----------------------------------
 
   return (
     <div
       className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center"
       style={{ backgroundImage: `url(${myBackground})` }}
     >
-      {/* The Glassmorphism Card */}
       <div className="w-full max-w-sm bg-white/30 backdrop-blur-md rounded-2xl p-8 shadow-2xl border border-white/40">
-
         <h2 className="text-4xl font-extrabold text-[#0d3b2e] mb-8">Sign In</h2>
 
         <form onSubmit={handleLogin}>
@@ -81,24 +80,19 @@ export default function Login() {
           </button>
         </form>
 
-        {/* The "Or" Divider */}
         <div className="flex items-center my-6">
           <div className="grow border-t-2 border-[#0d3b2e]/20"></div>
           <span className="px-3 text-[#0d3b2e] font-medium">Or</span>
           <div className="grow border-t-2 border-[#0d3b2e]/20"></div>
         </div>
 
-        {/* Google Sign In */}
         <div className="text-center">
           <p className="text-[#0d3b2e] font-bold mb-3">Sign up with</p>
-
-          {/* UPDATED: Added onClick={handleGoogleLogin} to this button */}
           <button
             onClick={handleGoogleLogin}
             type="button"
             className="bg-white p-2 rounded-lg shadow-md hover:bg-gray-100 transition-colors"
           >
-            {/* Google Icon SVG */}
             <svg className="w-6 h-6" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -108,11 +102,9 @@ export default function Login() {
           </button>
         </div>
 
-        {/* Footer Link */}
         <p className="text-center mt-8 text-[#0d3b2e] text-sm">
           Don't have an account? <Link to="/signup" className="text-[#22c55e] font-bold hover:underline">Sign Up</Link>
         </p>
-
       </div>
     </div>
   );
