@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
+import { useToast } from '../components/Toast';
 import myBackground from '../assets/bg1.png';
 
 export default function Settings() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   
   // User Data State
   const [username, setUsername] = useState('Loading...');
@@ -31,7 +33,6 @@ export default function Settings() {
         if (data) {
           setUsername(data.username || 'My Account');
           setAvatarUrl(data.avatar_url || '');
-          // If the column is null in DB, default to true
           setNotifications(data.notifications_enabled ?? true); 
         }
       }
@@ -48,39 +49,40 @@ export default function Settings() {
   // --- NOTIFICATION TOGGLE LOGIC ---
   const toggleNotifications = async () => {
     const newValue = !notifications;
-    setNotifications(newValue); // Update UI instantly
+    setNotifications(newValue);
 
     const { data: { user } } = await supabase.auth.getUser();
     await supabase
       .from('users')
       .update({ notifications_enabled: newValue })
       .eq('id', user.id);
+
+    showToast(newValue ? 'Notifications enabled' : 'Notifications disabled', 'info');
   };
 
   // --- CHANGE PASSWORD LOGIC ---
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      return alert("Passwords do not match!");
+      return showToast("Passwords do not match!", "error");
     }
     if (newPassword.length < 6) {
-      return alert("Password must be at least 6 characters.");
+      return showToast("Password must be at least 6 characters.", "error");
     }
 
     setPasswordLoading(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
 
     if (error) {
-      alert("Error updating password: " + error.message);
+      showToast("Error updating password: " + error.message, "error");
     } else {
-      alert("Password updated successfully!");
+      showToast("Password updated successfully!", "success");
       setShowPasswordForm(false);
       setNewPassword('');
       setConfirmPassword('');
     }
     setPasswordLoading(false);
   };
-
 
   return (
     <div 
@@ -156,7 +158,6 @@ export default function Settings() {
               <span className="text-[#0d3b2e]">›</span>
             </button>
 
-            {/* Button to open password form */}
             <button 
               onClick={() => setShowPasswordForm(true)}
               className="w-full bg-white/40 border border-white/60 p-4 rounded-2xl flex items-center justify-between hover:bg-white/60 transition"
@@ -167,7 +168,6 @@ export default function Settings() {
               <span className="text-[#0d3b2e]">›</span>
             </button>
 
-            {/* Functional Toggle Switch */}
             <div className="w-full bg-white/40 border border-white/60 p-4 rounded-2xl flex items-center justify-between">
               <div className="flex items-center gap-3 text-[#0d3b2e] font-bold text-lg">
                 <span>🔔</span> Notifications
@@ -183,7 +183,7 @@ export default function Settings() {
         )}
 
         <button 
-          onClick={() => navigate('/e-garden')}
+          onClick={() => navigate('/E-Garden')}
           className="w-full mt-8 bg-[#0d3b2e] text-white font-bold py-3 rounded-xl hover:bg-gray-800 transition shadow-md"
         >
           Back to Garden

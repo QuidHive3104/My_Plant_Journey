@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { plants } from '../data/plants';
-import { getLevelFromPoints } from '../utils/levelCalculator';
-import { supabase } from '../lib/supabaseClient';
+import { useToast } from '../components/Toast';
 import careLookup from '../data/care_lookup.json';
 import speciesMap from '../data/species_to_care.json';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-// "Snake Plant (Sansevieria)" -> "snake plant"  (DB names do not always match the model labels exactly)
 function normalizeSpecies(s) {
   return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').trim();
 }
@@ -26,17 +24,18 @@ function findCare(speciesLabel) {
 export default function GardenPlantDetails() {
   const { plantId } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
+
   const staticPlant = plants.find(
     (item) => String(item.id) === String(plantId)
   );
 
-  const [isWatering, setIsWatering] = useState(false);
   const [dbPlant, setDbPlant] = useState(null);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(!staticPlant);
   const [deleting, setDeleting] = useState(false);
 
-  // KAN-68: care history (care_logs) for this plant
+  // Load care history (care_logs) for this plant
   useEffect(() => {
     (async () => {
       try {
@@ -49,7 +48,7 @@ export default function GardenPlantDetails() {
     })();
   }, [plantId]);
 
-  // KAN-68: if it is not one of the 6 static demo plants, look it up in the database
+  // If not one of the static demo plants, look it up in the database
   useEffect(() => {
     if (staticPlant) return;
     (async () => {
@@ -68,7 +67,7 @@ export default function GardenPlantDetails() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plantId]);
 
-  // care details for a DB plant: 4 lines from care_lookup (same style as the static plants)
+  // Care details for a DB plant
   let dbCare = null;
   if (dbPlant) {
     const c = findCare(dbPlant.species) || findCare(dbPlant.name);
@@ -100,42 +99,7 @@ export default function GardenPlantDetails() {
       }
     : null;
 
-  const handleLogCare = async () => {
-    setIsWatering(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) {
-        navigate('/login');
-        return;
-      }
-
-      const { data: userData } = await supabase
-        .from('users')
-        .select('points')
-        .eq('id', user.id)
-        .single();
-
-      const currentPoints = userData?.points || 0;
-      const newPoints = currentPoints + 1; // +1 point per watering
-      const newLevel = getLevelFromPoints(newPoints);
-
-      const { error } = await supabase
-        .from('users')
-        .update({ points: newPoints, level: newLevel })
-        .eq('id', user.id);
-
-      if (error) throw error;
-
-      alert(`💧 Care logged for ${plant.name}!\n+1 Point!\n\nTotal Points: ${newPoints}\nCurrent Level: ${newLevel}`);
-    } catch (error) {
-      alert("Error logging care: " + error.message);
-    } finally {
-      setIsWatering(false);
-    }
-  };
-
-  // KAN-68: remove a plant that the user added from Dr. Plant (database rows only)
+  // Remove a plant added from Dr. Plant (database rows only)
   const handleDelete = async () => {
     if (!dbPlant) return;
     const ok = window.confirm(
@@ -152,9 +116,10 @@ export default function GardenPlantDetails() {
       if (!res.ok || !json.success) {
         throw new Error(json.error || 'Could not remove this plant');
       }
-      navigate('/e-garden');
+      showToast('Plant removed from garden', 'success');
+      navigate('/E-Garden');
     } catch (err) {
-      alert('Could not remove this plant: ' + (err.message || err));
+      showToast('Could not remove this plant: ' + (err.message || err), 'error');
     } finally {
       setDeleting(false);
     }
@@ -262,15 +227,8 @@ export default function GardenPlantDetails() {
               </li>
             </ul>
 
-            <button
-              onClick={handleLogCare}
-              disabled={isWatering}
-              className="w-full bg-brand-primary text-white text-lg font-bold py-3 rounded-xl hover:bg-brand-dark transition shadow-md disabled:bg-gray-400"
-            >
-              {isWatering ? 'Logging...' : '💧 Log Watering (+1 Point)'}
-            </button>
+            {/* Watering feature removed — care logging is handled in the Care Log page */}
 
-            {/* KAN-68: delete — only for plants added from Dr. Plant (database rows) */}
             {dbPlant && (
               <button
                 onClick={handleDelete}

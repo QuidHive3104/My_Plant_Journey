@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useToast } from '../components/Toast';
 import myBackground from '../assets/bg1.png';
 
 export default function SignUp() {
@@ -9,31 +10,30 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const handleSignUp = async (e) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+      showToast("Passwords do not match!", "error");
       return;
     }
 
-    // Call Supabase to create the user
     const { error } = await supabase.auth.signUp({
       email: email,
       password: password,
       options: {
         data: {
-          full_name: name, // Saves the name to the user's metadata
+          full_name: name,
         }
       }
     });
 
     if (error) {
-      alert("Error signing up: " + error.message);
+      showToast("Error signing up: " + error.message, "error");
     } else {
-      // Send them straight to the Profile page
-      // Pass "isNewUser: true" so the Profile page knows to send them to Level Selection after
+      showToast("Account created! Please complete your profile.", "success");
       navigate('/profile', { state: { isNewUser: true } });
     }
   };
@@ -43,13 +43,10 @@ export default function SignUp() {
       className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center"
       style={{ backgroundImage: `url(${myBackground})` }}
     >
-      {/* The Glassmorphism Card */}
       <div className="w-full max-w-sm bg-white/30 backdrop-blur-md rounded-2xl p-8 shadow-2xl border border-white/40">
-
         <h2 className="text-4xl font-extrabold text-[#0d3b2e] mb-6">Sign Up</h2>
 
         <form onSubmit={handleSignUp}>
-          {/* Name Field */}
           <div className="mb-4">
             <label className="block text-[#0d3b2e] font-bold mb-1">Full Name</label>
             <input
@@ -62,7 +59,6 @@ export default function SignUp() {
             />
           </div>
 
-          {/* Email Field */}
           <div className="mb-4">
             <label className="block text-[#0d3b2e] font-bold mb-1">Email</label>
             <input
@@ -75,7 +71,6 @@ export default function SignUp() {
             />
           </div>
 
-          {/* Password Field */}
           <div className="mb-4">
             <label className="block text-[#0d3b2e] font-bold mb-1">Password</label>
             <input
@@ -88,7 +83,6 @@ export default function SignUp() {
             />
           </div>
 
-          {/* Confirm Password Field */}
           <div className="mb-6">
             <label className="block text-[#0d3b2e] font-bold mb-1">Confirm Password</label>
             <input
@@ -109,11 +103,9 @@ export default function SignUp() {
           </button>
         </form>
 
-        {/* Footer Link */}
         <p className="text-center mt-6 text-[#0d3b2e] text-sm">
           Already have an account? <Link to="/login" className="text-[#22c55e] font-bold hover:underline">Sign In</Link>
         </p>
-
       </div>
     </div>
   );

@@ -1,12 +1,13 @@
-
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { useToast } from '../components/Toast';
 import leafImage from '../assets/leaf_like.png';
 import './CommunityFeed.css';
 
 function CommunityFeed() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [posts, setPosts] = useState([]);
   const [comments, setComments] = useState({});
@@ -373,10 +374,11 @@ function CommunityFeed() {
       }));
 
       setOpenCommentMenuId(null);
+      showToast('Comment deleted', 'success');
 
     } catch (error) {
       console.error('Error deleting comment:', error);
-      alert(error.message || 'Unable to delete comment.');
+      showToast(error.message || 'Unable to delete comment.', 'error');
     } finally {
       setDeletingCommentId(null);
     }
@@ -435,10 +437,11 @@ function CommunityFeed() {
       });
 
       setOpenPostMenuId(null);
+      showToast('Post deleted', 'success');
 
     } catch (error) {
       console.error('Error deleting post:', error);
-      alert(error.message || 'Unable to delete post.');
+      showToast(error.message || 'Unable to delete post.', 'error');
     } finally {
       setDeletingPostId(null);
     }
