@@ -11,6 +11,7 @@ import PlantScan from './pages/PlantScan';
 import QnA from './pages/QnA';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import CreatePost from './pages/CreatePost';
 
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
