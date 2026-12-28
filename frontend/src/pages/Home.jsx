@@ -28,6 +28,26 @@ function buildTimestamp(selectedDate) {
   return combined.toISOString();
 }
 
+function EmptyDroplet() {
+  return (
+    <svg
+      width="14"
+      height="18"
+      viewBox="0 0 24 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="absolute bottom-1 left-1/2 transform -translate-x-1/2"
+    >
+      <path
+        d="M12 2C12 2 3 14 3 21C3 26.5 7.03 31 12 31C16.97 31 21 26.5 21 21C21 14 12 2 12 2Z"
+        stroke="#60A5FA"
+        strokeWidth="2.5"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
 export default function Home() {
   const { showToast } = useToast();
 
@@ -149,6 +169,9 @@ export default function Home() {
     return set;
   }, [plants, careLogs]);
 
+  // Calendar droplet:
+  // - Full blue 💧 = care log exists on that date (all watered)
+  // - Empty outline droplet = next due date for watering (not watered yet)
   const tileContent = ({ date, view }) => {
     if (view !== 'month' || loading) return null;
 
@@ -163,11 +186,7 @@ export default function Home() {
       );
     }
     if (isNextDue) {
-      return (
-        <div className="text-blue-300 opacity-70 text-lg absolute bottom-1 left-1/2 transform -translate-x-1/2">
-          💧
-        </div>
-      );
+      return <EmptyDroplet />;
     }
     return null;
   };
