@@ -1,0 +1,39 @@
+
+.leaf-pop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.leaf-pop-image {
+  width: 280px;
+  height: 280px;
+  object-fit: contain;
+  animation: leaf-pop 1.3s ease-out forwards;
+}
+
+@keyframes leaf-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg) translateY(15px);
+  }
+
+  20% {
+    opacity: 1;
+    transform: scale(1.15) rotate(8deg) translateY(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.8) rotate(20deg) translateY(-60px);
+  }
+}

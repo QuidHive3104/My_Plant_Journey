@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient'; 
-import myBackground from '../assets/bg1.png'; 
+import { supabase } from '../lib/supabaseClient';
+import myBackground from '../assets/bg1.png';
 
 export default function UserLevel() {
   const navigate = useNavigate();
-  const [statusText, setStatusText] = useState('Setting up your garden...'); 
+  const [statusText, setStatusText] = useState('Setting up your garden...');
 
   useEffect(() => {
     const initializeUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user) {
         navigate('/login');
         return;
@@ -19,13 +19,13 @@ export default function UserLevel() {
       const { data } = await supabase.from('users').select('level').eq('id', user.id).single();
 
       if (data && data.level) {
-        navigate('/home'); 
+        navigate('/home');
         return;
       }
 
       setStatusText('Creating your beginner profile...');
-      const { error } = await supabase.from('users').upsert({ 
-        id: user.id, 
+      const { error } = await supabase.from('users').upsert({
+        id: user.id,
         level: 'BEGINNER',
         points: 0
       });

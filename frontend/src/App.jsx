@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import SplashScreen from './pages/SplashScreen';
 import Login from './pages/Login';
@@ -10,151 +10,171 @@ import EGarden from './pages/EGarden';
 import GardenPlantDetails from './pages/GardenPlantDetails';
 import DrPlant from './pages/DrPlant';
 import PlantScan from './pages/PlantScan';
-import Community from './pages/Community';
 import QnA from './pages/QnA';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import AddPlant from './pages/AddPlant';
 
+import CommunityFeed from './pages/CommunityFeed';
+import CreatePost from './pages/CreatePost';
+
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
+import { ToastProvider } from './components/Toast';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public Routes (No Nav Bar) */}
-        <Route path="/" element={<SplashScreen />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<SplashScreen />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
 
-        {/* Protected Setup (No Nav Bar) */}
-        <Route
-          path="/user-level"
-          element={
-            <ProtectedRoute>
-              <UserLevel />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected Setup */}
+          <Route
+            path="/user-level"
+            element={
+              <ProtectedRoute>
+                <UserLevel />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Home Route */}
-        <Route
-          path="/home"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Home />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* Home */}
+          <Route
+            path="/home"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Home />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* E-Garden Routes */}
-        <Route
-          path="/E-Garden"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <EGarden />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* E-Garden */}
+          <Route
+            path="/E-Garden"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <EGarden />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/E-Garden/:plantId"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <GardenPlantDetails />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/E-Garden/:plantId"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <GardenPlantDetails />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Manual Add Plant Route */}
-        <Route
-          path="/add-plant"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <AddPlant />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* Manual Add Plant */}
+          <Route
+            path="/add-plant"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <AddPlant />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Dr. Plant Routes */}
-        <Route
-          path="/dr-plant"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <DrPlant />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* Dr. Plant AI */}
+          <Route
+            path="/dr-plant"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <DrPlant />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/dr-plant-scan"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <PlantScan />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/dr-plant-scan"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <PlantScan />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Community and QnA Routes */}
-        <Route
-          path="/community"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Community />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* Community Forum */}
+          <Route
+            path="/community"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <CommunityFeed />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/qna"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <QnA />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/create-post"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <CreatePost />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Profile and Settings Routes */}
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Profile />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
+          {/* Q&A */}
+          <Route
+            path="/qna"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <QnA />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <AppLayout>
-                <Settings />
-              </AppLayout>
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
+          {/* Profile and Settings */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Profile />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Settings />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Unknown routes */}
+          <Route path="*" element={<Navigate to="/home" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

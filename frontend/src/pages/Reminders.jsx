@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -12,7 +12,7 @@ export default function Reminders() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setError('');
     try {
       const [plantsRes, remindersRes] = await Promise.all([
@@ -25,8 +25,8 @@ export default function Reminders() {
       if (plantsJson.success) {
         const list = plantsJson.data || [];
         setPlants(list);
-        if (list.length > 0 && !selectedPlantId) {
-          setSelectedPlantId(list[0].id);
+        if (list.length > 0) {
+          setSelectedPlantId((prev) => prev || list[0].id);
         }
       }
 
@@ -36,10 +36,45 @@ export default function Reminders() {
     } catch {
       setError('Failed to load plants or reminders.');
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
+    let ignore = false;
+
+    const fetchInitialData = async () => {
+      try {
+        const [plantsRes, remindersRes] = await Promise.all([
+          fetch(`${API_BASE}/api/plants`),
+          fetch(`${API_BASE}/api/reminders`),
+        ]);
+        const plantsJson = await plantsRes.json();
+        const remindersJson = await remindersRes.json();
+
+        if (ignore) return;
+
+        if (plantsJson.success) {
+          const list = plantsJson.data || [];
+          setPlants(list);
+          if (list.length > 0) {
+            setSelectedPlantId((prev) => prev || list[0].id);
+          }
+        }
+
+        if (remindersJson.success) {
+          setReminders(remindersJson.data || []);
+        }
+      } catch {
+        if (!ignore) {
+          setError('Failed to load plants or reminders.');
+        }
+      }
+    };
+
+    fetchInitialData();
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleCreate = async (e) => {
