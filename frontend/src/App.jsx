@@ -16,7 +16,7 @@ import CreatePost from './pages/CreatePost';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
 import CommunityFeed from './pages/CommunityFeed';
-import CreatePost from './pages/CreatePost';
+
 
 function App() {
   return (

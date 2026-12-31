@@ -25,6 +25,11 @@ function CommunityFeed() {
   const [userProfiles, setUserProfiles] = useState({});
   const [currentUserId, setCurrentUserId] = useState(null);
 
+  // KAN-134: Search, sorting and user-level filtering
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+  const [selectedLevel, setSelectedLevel] = useState('All');
+
   // Delete comment menu
   const [deletingCommentId, setDeletingCommentId] = useState(null);
   const [openCommentMenuId, setOpenCommentMenuId] = useState(null);
@@ -129,7 +134,7 @@ function CommunityFeed() {
 
         setComments(groupedComments);
 
-        // Fetch usernames and profile pictures
+        // Fetch usernames, profile pictures and user levels
         const userIds = [
           ...new Set([
             ...postsList.map((post) => post.user_id),
@@ -137,23 +142,44 @@ function CommunityFeed() {
           ].filter(Boolean))
         ];
 
+        // Fetch usernames, profile pictures and user levels for post/comment authors.
+        // The users.id column must contain the same UUID stored in
+        // community_posts.user_id and comments.user_id.
         if (userIds.length > 0) {
           const { data: userData, error: userError } = await supabase
-            .from('users')
-            .select('id, username, avatar_url')
+            .from('public_profiles')
+            .select('id, username, avatar_url, level')
             .in('id', userIds);
 
           if (userError) {
-            console.error('Error fetching usernames:', userError);
+            console.error('Error fetching user profiles:', userError);
+            setUserProfiles({});
           } else {
             const profiles = {};
 
             (userData || []).forEach((profile) => {
-              profiles[profile.id] = profile;
+              profiles[String(profile.id)] = {
+                ...profile,
+                username: profile.username?.trim() || 'Gardener'
+              };
             });
 
             setUserProfiles(profiles);
+
+            // Helps identify IDs that have no visible matching users row.
+            const missingProfileIds = userIds.filter(
+              (id) => !profiles[String(id)]
+            );
+
+            if (missingProfileIds.length > 0) {
+              console.warn(
+                'No visible users row found for these post/comment user IDs:',
+                missingProfileIds
+              );
+            }
           }
+        } else {
+          setUserProfiles({});
         }
 
         // Fetch all likes
@@ -200,6 +226,49 @@ function CommunityFeed() {
 
     fetchCommunityData();
   }, []);
+
+  // KAN-134: Search, filter and sort posts
+  const availableLevels = [
+    ...new Set(
+      Object.values(userProfiles)
+        .map((profile) => profile.level)
+        .filter(Boolean)
+    )
+  ];
+
+  const filteredPosts = posts
+    .filter((post) => {
+      const username =
+        userProfiles[String(post.user_id)]?.username || 'Gardener';
+
+      const content = post.content || '';
+
+      const search = searchTerm.trim().toLowerCase();
+
+      const matchesSearch =
+        content.toLowerCase().includes(search) ||
+        username.toLowerCase().includes(search);
+
+      const userLevel =
+        userProfiles[String(post.user_id)]?.level || '';
+
+      const matchesLevel =
+        selectedLevel === 'All' ||
+        userLevel === selectedLevel;
+
+      return matchesSearch && matchesLevel;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return new Date(a.created_at) - new Date(b.created_at);
+      }
+
+      if (sortBy === 'most-liked') {
+        return (likes[b.id] || 0) - (likes[a.id] || 0);
+      }
+
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
 
   // Like / Unlike a post
   async function handleLike(postId) {
@@ -468,6 +537,49 @@ function CommunityFeed() {
           Share your gardening journey with the community!
         </p>
 
+        {/* KAN-134: Search, sorting and user-level filtering */}
+        <div className="mb-6 space-y-3">
+
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search posts or usernames..."
+            aria-label="Search community posts"
+            className="w-full rounded-xl border border-green-200 bg-white px-4 py-3 outline-none focus:border-green-500"
+          />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+              aria-label="Sort community posts"
+              className="w-full rounded-xl border border-green-200 bg-white px-4 py-3 outline-none focus:border-green-500"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="most-liked">Most Liked</option>
+            </select>
+
+            <select
+              value={selectedLevel}
+              onChange={(event) => setSelectedLevel(event.target.value)}
+              aria-label="Filter posts by user level"
+              className="w-full rounded-xl border border-green-200 bg-white px-4 py-3 outline-none focus:border-green-500"
+            >
+              <option value="All">All User Levels</option>
+
+              {availableLevels.map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
+              ))}
+            </select>
+
+          </div>
+        </div>
+
         {/* Create Post Button */}
         <button
           type="button"
@@ -491,14 +603,14 @@ function CommunityFeed() {
 
         {error && <p className="text-red-600">{error}</p>}
 
-        {!loading && !error && posts.length === 0 && (
+        {!loading && !error && filteredPosts.length === 0 && (
           <p className="rounded-lg bg-white p-6 text-gray-600">
-            No posts yet. Be the first to share something!
+            No posts found. Try changing your search or filters.
           </p>
         )}
 
         <div className="space-y-4">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <article
               key={post.id}
               className="rounded-xl bg-white p-5 shadow-sm"
@@ -507,16 +619,16 @@ function CommunityFeed() {
               <div className="mb-3 flex items-center justify-between">
 
                 <div className="flex items-center gap-3">
-                  {userProfiles[post.user_id]?.avatar_url ? (
+                  {userProfiles[String(post.user_id)]?.avatar_url ? (
                     <img
-                      src={userProfiles[post.user_id].avatar_url}
+                      src={userProfiles[String(post.user_id)].avatar_url}
                       alt="User avatar"
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : (
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
                       <span className="font-semibold">
-                        {(userProfiles[post.user_id]?.username || '?')
+                        {(userProfiles[String(post.user_id)]?.username || '?' )
                           .charAt(0)
                           .toUpperCase()}
                       </span>
@@ -525,7 +637,7 @@ function CommunityFeed() {
 
                   <div>
                     <p className="font-semibold text-green-800">
-                      {userProfiles[post.user_id]?.username || 'Unknown user'}
+                      {userProfiles[String(post.user_id)]?.username || 'Gardener'}
                     </p>
 
                     <p className="text-xs text-gray-400">
@@ -629,22 +741,22 @@ function CommunityFeed() {
                     >
                       {/* Comment author */}
                       <div className="mb-2 flex items-center gap-2">
-                        {userProfiles[comment.user_id]?.avatar_url ? (
+                        {userProfiles[String(comment.user_id)]?.avatar_url ? (
                           <img
-                            src={userProfiles[comment.user_id].avatar_url}
+                            src={userProfiles[String(comment.user_id)].avatar_url}
                             alt="User avatar"
                             className="h-7 w-7 rounded-full object-cover"
                           />
                         ) : (
                           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green-200 text-xs font-semibold text-green-800">
-                            {(userProfiles[comment.user_id]?.username || '?')
+                            {(userProfiles[String(comment.user_id)]?.username || '?' )
                               .charAt(0)
                               .toUpperCase()}
                           </div>
                         )}
 
                         <p className="text-sm font-semibold text-green-800">
-                          {userProfiles[comment.user_id]?.username || 'Unknown user'}
+                          {userProfiles[String(comment.user_id)]?.username || 'Gardener'}
                         </p>
                       </div>
 
