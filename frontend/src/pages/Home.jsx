@@ -9,6 +9,24 @@ import { getLevelFromPoints } from '../utils/levelCalculator';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+const FUN_FACTS = [
+  "Bamboo is the fastest-growing woody plant on Earth, shooting up as much as 35 inches in a single day!",
+  "The smell of freshly cut grass is actually a plant distress call to warn nearby plants.",
+  "Some plants, like the Venus flytrap, can count to five to close their traps.",
+  "A single mature oak tree can drop up to 90,000 acorns in one year.",
+  "The oldest known living tree is over 4,800 years old (a Great Basin bristlecone pine).",
+  "Plants 'talk' to each other using underground fungal networks called mycorrhizae.",
+  "The Amazon rainforest produces about 20% of the oxygen on Earth.",
+  "Cacti have spines instead of leaves to reduce water loss and stop animals from eating them.",
+  "Tomatoes were once believed to be poisonous in Europe during the 18th century.",
+  "Orchids have evolved flowers that mimic insects to trick them into pollinating.",
+  "Sunflowers track the sun across the sky as they grow—this is called heliotropism.",
+  "Some bamboo species can grow nearly a metre in a single day under ideal conditions.",
+  "A single teaspoon of soil can contain more microorganisms than there are people on Earth.",
+  "The giant water lily can support the weight of a small child on its leaves.",
+  "Mosses were among the first plants to grow on land over 450 million years ago."
+];
+
 function isUuid(v) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     String(v || '')
@@ -45,6 +63,18 @@ export default function Home() {
   const [fertilized, setFertilized] = useState('No');
   const [journal, setJournal] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // 🌟 RANDOM FUN FACT
+  const [funFact, setFunFact] = useState(
+    () => FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)]
+  );
+  const nextFunFact = () => {
+    let next = funFact;
+    while (next === funFact) {
+      next = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
+    }
+    setFunFact(next);
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -331,12 +361,19 @@ export default function Home() {
         </div>
       </div>
 
+      {/* 🌟 FUN FACT BOX with Next button */}
       <div className="mx-4 md:mx-6 mt-6 glass-card p-5">
-        <h3 className="text-md font-bold text-brand-dark mb-1">Fun Fact !</h3>
-        <p className="text-sm text-gray-600 font-medium">
-          Bamboo is the fastest-growing woody plant on Earth, shooting up as
-          much as 35 inches in a single day!
-        </p>
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="text-md font-bold text-brand-dark">Fun Fact !</h3>
+          <button
+            type="button"
+            onClick={nextFunFact}
+            className="text-xs font-bold bg-white/60 px-3 py-1 rounded-lg hover:bg-brand-primary hover:text-white transition"
+          >
+            🔄 Next
+          </button>
+        </div>
+        <p className="text-sm text-brand-text font-medium">{funFact}</p>
       </div>
 
       <AIScanEntry />
