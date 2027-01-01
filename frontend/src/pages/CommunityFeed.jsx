@@ -669,9 +669,15 @@ function CommunityFeed() {
                     )}
 
                     <div>
-                      <p className="font-semibold text-green-800">
-                        {userProfiles[String(post.user_id)]?.username || 'Gardener'}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-green-800">
+                          {userProfiles[String(post.user_id)]?.username || 'Gardener'}
+                        </p>
+
+                        <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-700">
+                          {userProfiles[String(post.user_id)]?.level || 'BEGINNER'}
+                        </span>
+                      </div>
 
                       <p className="text-xs text-gray-400">
                         {new Date(post.created_at).toLocaleString()}
@@ -810,9 +816,15 @@ function CommunityFeed() {
                             </div>
                           )}
 
-                          <p className="text-sm font-semibold text-green-800">
-                            {userProfiles[String(comment.user_id)]?.username || 'Gardener'}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-green-800">
+                              {userProfiles[String(comment.user_id)]?.username || 'Gardener'}
+                            </p>
+
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                              {userProfiles[String(comment.user_id)]?.level || 'BEGINNER'}
+                            </span>
+                          </div>
                         </div>
 
                         <p className="whitespace-pre-wrap text-gray-700">
