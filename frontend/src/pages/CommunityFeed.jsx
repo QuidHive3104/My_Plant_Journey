@@ -5,6 +5,13 @@ import { supabase } from '../lib/supabaseClient';
 import leafImage from '../assets/leaf_like.png';
 import './CommunityFeed.css';
 
+const CATEGORIES = [
+  'Plant Care',
+  'Gardening Tips',
+  'Pests & Diseases',
+  'Harvesting'
+];
+
 function CommunityFeed() {
   const navigate = useNavigate();
 
@@ -29,6 +36,9 @@ function CommunityFeed() {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [selectedLevel, setSelectedLevel] = useState('All');
+
+  // KAN-135: Category filtering
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   // Delete comment menu
   const [deletingCommentId, setDeletingCommentId] = useState(null);
@@ -142,9 +152,6 @@ function CommunityFeed() {
           ].filter(Boolean))
         ];
 
-        // Fetch usernames, profile pictures and user levels for post/comment authors.
-        // The users.id column must contain the same UUID stored in
-        // community_posts.user_id and comments.user_id.
         if (userIds.length > 0) {
           const { data: userData, error: userError } = await supabase
             .from('public_profiles')
@@ -166,7 +173,6 @@ function CommunityFeed() {
 
             setUserProfiles(profiles);
 
-            // Helps identify IDs that have no visible matching users row.
             const missingProfileIds = userIds.filter(
               (id) => !profiles[String(id)]
             );
@@ -227,7 +233,7 @@ function CommunityFeed() {
     fetchCommunityData();
   }, []);
 
-  // KAN-134: Search, filter and sort posts
+  // Available user levels
   const availableLevels = [
     ...new Set(
       Object.values(userProfiles)
@@ -236,6 +242,7 @@ function CommunityFeed() {
     )
   ];
 
+  // KAN-134 and KAN-135: Search, filter and sort posts
   const filteredPosts = posts
     .filter((post) => {
       const username =
@@ -256,7 +263,12 @@ function CommunityFeed() {
         selectedLevel === 'All' ||
         userLevel === selectedLevel;
 
-      return matchesSearch && matchesLevel;
+      // KAN-135: Match selected category
+      const matchesCategory =
+        selectedCategory === 'All' ||
+        post.category === selectedCategory;
+
+      return matchesSearch && matchesLevel && matchesCategory;
     })
     .sort((a, b) => {
       if (sortBy === 'oldest') {
@@ -537,7 +549,7 @@ function CommunityFeed() {
           Share your gardening journey with the community!
         </p>
 
-        {/* KAN-134: Search, sorting and user-level filtering */}
+        {/* KAN-134 and KAN-135: Search and filters */}
         <div className="mb-6 space-y-3">
 
           <input
@@ -551,6 +563,7 @@ function CommunityFeed() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
+            {/* Sorting */}
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value)}
@@ -562,6 +575,7 @@ function CommunityFeed() {
               <option value="most-liked">Most Liked</option>
             </select>
 
+            {/* User-level filter */}
             <select
               value={selectedLevel}
               onChange={(event) => setSelectedLevel(event.target.value)}
@@ -573,6 +587,22 @@ function CommunityFeed() {
               {availableLevels.map((level) => (
                 <option key={level} value={level}>
                   {level}
+                </option>
+              ))}
+            </select>
+
+            {/* KAN-135: Category filter */}
+            <select
+              value={selectedCategory}
+              onChange={(event) => setSelectedCategory(event.target.value)}
+              aria-label="Filter posts by category"
+              className="w-full rounded-xl border border-green-200 bg-white px-4 py-3 outline-none focus:border-green-500 sm:col-span-2"
+            >
+              <option value="All">All Categories</option>
+
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
                 </option>
               ))}
             </select>
@@ -610,256 +640,282 @@ function CommunityFeed() {
         )}
 
         <div className="space-y-4">
-          {filteredPosts.map((post) => (
-            <article
-              key={post.id}
-              className="rounded-xl bg-white p-5 shadow-sm"
-            >
-              {/* Post author and options */}
-              <div className="mb-3 flex items-center justify-between">
+          {filteredPosts.map((post) => {
+            const postTags = Array.isArray(post.tags) ? post.tags : [];
 
-                <div className="flex items-center gap-3">
-                  {userProfiles[String(post.user_id)]?.avatar_url ? (
-                    <img
-                      src={userProfiles[String(post.user_id)].avatar_url}
-                      alt="User avatar"
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
-                      <span className="font-semibold">
-                        {(userProfiles[String(post.user_id)]?.username || '?' )
-                          .charAt(0)
-                          .toUpperCase()}
-                      </span>
-                    </div>
-                  )}
+            return (
+              <article
+                key={post.id}
+                className="rounded-xl bg-white p-5 shadow-sm"
+              >
+                {/* Post author and options */}
+                <div className="mb-3 flex items-center justify-between">
 
-                  <div>
-                    <p className="font-semibold text-green-800">
-                      {userProfiles[String(post.user_id)]?.username || 'Gardener'}
-                    </p>
-
-                    <p className="text-xs text-gray-400">
-                      {new Date(post.created_at).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Three-dot Delete Post Menu */}
-                {post.user_id === currentUserId && (
-                  <div
-                    className="relative"
-                    ref={
-                      openPostMenuId === post.id
-                        ? postMenuRef
-                        : null
-                    }
-                  >
-                    <button
-                      type="button"
-                      aria-label="Post options"
-                      aria-expanded={openPostMenuId === post.id}
-                      onClick={() =>
-                        setOpenPostMenuId((currentId) =>
-                          currentId === post.id ? null : post.id
-                        )
-                      }
-                      className="rounded-full px-2 py-1 text-xl leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
-                    >
-                      ⋮
-                    </button>
-
-                    {openPostMenuId === post.id && (
-                      <div className="absolute right-0 top-full z-30 mt-1 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePost(post.id)}
-                          disabled={deletingPostId === post.id}
-                          className="w-full rounded-lg px-4 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
-                        >
-                          {deletingPostId === post.id
-                            ? 'Deleting...'
-                            : 'Delete'}
-                        </button>
+                  <div className="flex items-center gap-3">
+                    {userProfiles[String(post.user_id)]?.avatar_url ? (
+                      <img
+                        src={userProfiles[String(post.user_id)].avatar_url}
+                        alt="User avatar"
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+                        <span className="font-semibold">
+                          {(userProfiles[String(post.user_id)]?.username || '?')
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
                       </div>
                     )}
-                  </div>
-                )}
-              </div>
 
-              <p className="mb-3 whitespace-pre-wrap text-gray-800">
-                {post.content}
-              </p>
-
-              {post.image_url && (
-                <img
-                  src={post.image_url}
-                  alt="Community post"
-                  className="mb-3 max-h-96 w-full rounded-lg object-cover"
-                />
-              )}
-
-              {/* Like section */}
-              <div className="mt-4 border-t border-green-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => handleLike(post.id)}
-                  disabled={processingLikeId === post.id}
-                  className={`rounded-lg px-4 py-2 font-medium transition disabled:opacity-60 ${
-                    userLikes.includes(post.id)
-                      ? 'bg-red-100 text-red-600 hover:bg-red-200'
-                      : 'bg-green-100 text-green-700 hover:bg-green-200'
-                  }`}
-                >
-                  {userLikes.includes(post.id) ? '❤️ Unlike' : '🤍 Like'}
-                </button>
-
-                <span className="ml-3 text-sm text-gray-600">
-                  {likes[post.id] || 0}{' '}
-                  {(likes[post.id] || 0) === 1 ? 'Like' : 'Likes'}
-                </span>
-
-                {likeErrors[post.id] && (
-                  <p className="mt-2 text-sm text-red-600">
-                    {likeErrors[post.id]}
-                  </p>
-                )}
-              </div>
-
-              {/* Comment section */}
-              <div className="mt-5 border-t border-green-100 pt-4">
-                <h2 className="mb-3 font-semibold text-green-800">
-                  Comments ({(comments[post.id] || []).length})
-                </h2>
-
-                <div className="mb-4 space-y-3">
-                  {(comments[post.id] || []).map((comment) => (
-                    <div
-                      key={comment.id}
-                      className="rounded-lg bg-green-50 p-3"
-                    >
-                      {/* Comment author */}
-                      <div className="mb-2 flex items-center gap-2">
-                        {userProfiles[String(comment.user_id)]?.avatar_url ? (
-                          <img
-                            src={userProfiles[String(comment.user_id)].avatar_url}
-                            alt="User avatar"
-                            className="h-7 w-7 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green-200 text-xs font-semibold text-green-800">
-                            {(userProfiles[String(comment.user_id)]?.username || '?' )
-                              .charAt(0)
-                              .toUpperCase()}
-                          </div>
-                        )}
-
-                        <p className="text-sm font-semibold text-green-800">
-                          {userProfiles[String(comment.user_id)]?.username || 'Gardener'}
-                        </p>
-                      </div>
-
-                      <p className="whitespace-pre-wrap text-gray-700">
-                        {comment.content}
+                    <div>
+                      <p className="font-semibold text-green-800">
+                        {userProfiles[String(post.user_id)]?.username || 'Gardener'}
                       </p>
 
-                      <div className="mt-2 flex items-center justify-between">
-                        <p className="text-xs text-gray-400">
-                          {new Date(comment.created_at).toLocaleString()}
-                        </p>
-
-                        {/* Three-dot Delete Comment Menu */}
-                        {comment.user_id === currentUserId && (
-                          <div
-                            className="relative"
-                            ref={
-                              openCommentMenuId === comment.id
-                                ? commentMenuRef
-                                : null
-                            }
-                          >
-                            <button
-                              type="button"
-                              aria-label="Comment options"
-                              aria-expanded={openCommentMenuId === comment.id}
-                              onClick={() =>
-                                setOpenCommentMenuId((currentId) =>
-                                  currentId === comment.id ? null : comment.id
-                                )
-                              }
-                              className="rounded-full px-2 py-1 text-lg leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
-                            >
-                              ⋮
-                            </button>
-
-                            {openCommentMenuId === comment.id && (
-                              <div className="absolute right-0 top-full z-20 mt-1 w-28 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeleteComment(comment.id, post.id)
-                                  }
-                                  disabled={deletingCommentId === comment.id}
-                                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
-                                >
-                                  {deletingCommentId === comment.id
-                                    ? 'Deleting...'
-                                    : 'Delete'}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                      <p className="text-xs text-gray-400">
+                        {new Date(post.created_at).toLocaleString()}
+                      </p>
                     </div>
-                  ))}
+                  </div>
 
-                  {(comments[post.id] || []).length === 0 && (
-                    <p className="text-sm text-gray-400">
-                      No comments yet. Start the conversation!
+                  {/* Three-dot Delete Post Menu */}
+                  {post.user_id === currentUserId && (
+                    <div
+                      className="relative"
+                      ref={
+                        openPostMenuId === post.id
+                          ? postMenuRef
+                          : null
+                      }
+                    >
+                      <button
+                        type="button"
+                        aria-label="Post options"
+                        aria-expanded={openPostMenuId === post.id}
+                        onClick={() =>
+                          setOpenPostMenuId((currentId) =>
+                            currentId === post.id ? null : post.id
+                          )
+                        }
+                        className="rounded-full px-2 py-1 text-xl leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
+                      >
+                        ⋮
+                      </button>
+
+                      {openPostMenuId === post.id && (
+                        <div className="absolute right-0 top-full z-30 mt-1 w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePost(post.id)}
+                            disabled={deletingPostId === post.id}
+                            className="w-full rounded-lg px-4 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                          >
+                            {deletingPostId === post.id
+                              ? 'Deleting...'
+                              : 'Delete'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* KAN-135: Category and topic tags */}
+                {(post.category || postTags.length > 0) && (
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+
+                    {post.category && (
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+                        {post.category}
+                      </span>
+                    )}
+
+                    {postTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs text-green-700"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+
+                  </div>
+                )}
+
+                <p className="mb-3 whitespace-pre-wrap text-gray-800">
+                  {post.content}
+                </p>
+
+                {post.image_url && (
+                  <img
+                    src={post.image_url}
+                    alt="Community post"
+                    className="mb-3 max-h-96 w-full rounded-lg object-cover"
+                  />
+                )}
+
+                {/* Like section */}
+                <div className="mt-4 border-t border-green-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => handleLike(post.id)}
+                    disabled={processingLikeId === post.id}
+                    className={`rounded-lg px-4 py-2 font-medium transition disabled:opacity-60 ${
+                      userLikes.includes(post.id)
+                        ? 'bg-red-100 text-red-600 hover:bg-red-200'
+                        : 'bg-green-100 text-green-700 hover:bg-green-200'
+                    }`}
+                  >
+                    {userLikes.includes(post.id) ? '❤️ Unlike' : '🤍 Like'}
+                  </button>
+
+                  <span className="ml-3 text-sm text-gray-600">
+                    {likes[post.id] || 0}{' '}
+                    {(likes[post.id] || 0) === 1 ? 'Like' : 'Likes'}
+                  </span>
+
+                  {likeErrors[post.id] && (
+                    <p className="mt-2 text-sm text-red-600">
+                      {likeErrors[post.id]}
                     </p>
                   )}
                 </div>
 
-                <textarea
-                  value={commentInputs[post.id] || ''}
-                  onChange={(event) => {
-                    setCommentInputs((previous) => ({
-                      ...previous,
-                      [post.id]: event.target.value
-                    }));
+                {/* Comment section */}
+                <div className="mt-5 border-t border-green-100 pt-4">
+                  <h2 className="mb-3 font-semibold text-green-800">
+                    Comments ({(comments[post.id] || []).length})
+                  </h2>
 
-                    setCommentErrors((previous) => ({
-                      ...previous,
-                      [post.id]: ''
-                    }));
-                  }}
-                  placeholder="Write a comment..."
-                  rows="2"
-                  maxLength="500"
-                  className="w-full rounded-lg border border-green-200 p-3 outline-none focus:border-green-500"
-                />
+                  <div className="mb-4 space-y-3">
+                    {(comments[post.id] || []).map((comment) => (
+                      <div
+                        key={comment.id}
+                        className="rounded-lg bg-green-50 p-3"
+                      >
+                        {/* Comment author */}
+                        <div className="mb-2 flex items-center gap-2">
+                          {userProfiles[String(comment.user_id)]?.avatar_url ? (
+                            <img
+                              src={userProfiles[String(comment.user_id)].avatar_url}
+                              alt="User avatar"
+                              className="h-7 w-7 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green-200 text-xs font-semibold text-green-800">
+                              {(userProfiles[String(comment.user_id)]?.username || '?')
+                                .charAt(0)
+                                .toUpperCase()}
+                            </div>
+                          )}
 
-                {commentErrors[post.id] && (
-                  <p className="mt-2 text-sm text-red-600">
-                    {commentErrors[post.id]}
-                  </p>
-                )}
+                          <p className="text-sm font-semibold text-green-800">
+                            {userProfiles[String(comment.user_id)]?.username || 'Gardener'}
+                          </p>
+                        </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleAddComment(post.id)}
-                  disabled={submittingPostId === post.id}
-                  className="mt-3 rounded-lg bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800 disabled:opacity-60"
-                >
-                  {submittingPostId === post.id
-                    ? 'Submitting...'
-                    : 'Add Comment'}
-                </button>
-              </div>
-            </article>
-          ))}
+                        <p className="whitespace-pre-wrap text-gray-700">
+                          {comment.content}
+                        </p>
+
+                        <div className="mt-2 flex items-center justify-between">
+                          <p className="text-xs text-gray-400">
+                            {new Date(comment.created_at).toLocaleString()}
+                          </p>
+
+                          {/* Three-dot Delete Comment Menu */}
+                          {comment.user_id === currentUserId && (
+                            <div
+                              className="relative"
+                              ref={
+                                openCommentMenuId === comment.id
+                                  ? commentMenuRef
+                                  : null
+                              }
+                            >
+                              <button
+                                type="button"
+                                aria-label="Comment options"
+                                aria-expanded={openCommentMenuId === comment.id}
+                                onClick={() =>
+                                  setOpenCommentMenuId((currentId) =>
+                                    currentId === comment.id ? null : comment.id
+                                  )
+                                }
+                                className="rounded-full px-2 py-1 text-lg leading-none text-gray-500 hover:bg-green-100 hover:text-green-800"
+                              >
+                                ⋮
+                              </button>
+
+                              {openCommentMenuId === comment.id && (
+                                <div className="absolute right-0 top-full z-20 mt-1 w-28 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeleteComment(comment.id, post.id)
+                                    }
+                                    disabled={deletingCommentId === comment.id}
+                                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+                                  >
+                                    {deletingCommentId === comment.id
+                                      ? 'Deleting...'
+                                      : 'Delete'}
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+
+                    {(comments[post.id] || []).length === 0 && (
+                      <p className="text-sm text-gray-400">
+                        No comments yet. Start the conversation!
+                      </p>
+                    )}
+                  </div>
+
+                  <textarea
+                    value={commentInputs[post.id] || ''}
+                    onChange={(event) => {
+                      setCommentInputs((previous) => ({
+                        ...previous,
+                        [post.id]: event.target.value
+                      }));
+
+                      setCommentErrors((previous) => ({
+                        ...previous,
+                        [post.id]: ''
+                      }));
+                    }}
+                    placeholder="Write a comment..."
+                    rows="2"
+                    maxLength="500"
+                    className="w-full rounded-lg border border-green-200 p-3 outline-none focus:border-green-500"
+                  />
+
+                  {commentErrors[post.id] && (
+                    <p className="mt-2 text-sm text-red-600">
+                      {commentErrors[post.id]}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddComment(post.id)}
+                    disabled={submittingPostId === post.id}
+                    className="mt-3 rounded-lg bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800 disabled:opacity-60"
+                  >
+                    {submittingPostId === post.id
+                      ? 'Submitting...'
+                      : 'Add Comment'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
